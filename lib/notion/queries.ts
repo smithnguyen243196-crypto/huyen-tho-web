@@ -14,12 +14,24 @@ import {
 } from "./mappers";
 import type { Product, GrowthStage, ProcessItem, CompanyProcess } from "./types";
 
+const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
+
 async function queryAll(dataSourceId: string): Promise<PageObjectResponse[]> {
-  const pages = await collectPaginatedAPI(
-    (args: QueryDataSourceParameters) => notion.dataSources.query(args),
-    { data_source_id: dataSourceId, page_size: 100 }
-  );
-  return pages.filter(isFullPage);
+  try {
+    const pages = await collectPaginatedAPI(
+      (args: QueryDataSourceParameters) => notion.dataSources.query(args),
+      { data_source_id: dataSourceId, page_size: 100 }
+    );
+    return pages.filter(isFullPage);
+  } catch (err) {
+    // Lúc build (vd: bản xem trước chưa có NOTION_TOKEN) không làm hỏng cả bản build:
+    // trang tạm rỗng và tự lấy lại dữ liệu sau `revalidate` giây khi chạy thật.
+    if (IS_BUILD) {
+      console.warn(`[notion] Không đọc được ${dataSourceId} lúc build:`, (err as Error).message);
+      return [];
+    }
+    throw err;
+  }
 }
 
 function mapProduct(page: PageObjectResponse): Product {
