@@ -32,7 +32,7 @@ export default async function DangNhapPage({
         />
         <button
           type="submit"
-          className="w-full rounded-md bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800"
+          className="w-full rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
         >
           Đăng nhập
         </button>

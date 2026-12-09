@@ -142,15 +142,15 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <Link
           href="/san-pham"
-          className="group flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand-600 p-8 text-white transition hover:bg-brand-700 sm:flex-row sm:items-center sm:p-10"
+          className="group flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-br from-brand-50 to-lime-50 p-8 ring-1 ring-brand-100 transition hover:ring-brand-300 sm:flex-row sm:items-center sm:p-10"
         >
           <div>
-            <h2 className="mb-2 text-2xl font-bold sm:text-3xl">Xem tất cả sản phẩm</h2>
-            <p className="max-w-xl text-brand-50/90">
+            <h2 className="mb-2 text-2xl font-bold text-stone-900 sm:text-3xl">Xem tất cả sản phẩm</h2>
+            <p className="max-w-xl text-stone-600">
               Lọc theo cây trồng và loại thuốc, đọc công dụng và hướng dẫn sử dụng của từng sản phẩm.
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 font-semibold text-brand-700 transition group-hover:gap-3">
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-semibold text-white transition group-hover:gap-3">
             Danh sách sản phẩm <ArrowRight />
           </span>
         </Link>

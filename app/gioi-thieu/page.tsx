@@ -10,7 +10,7 @@ export default function GioiThieuPage() {
     <main className="flex-1">
       {/* Banner */}
       <section className="px-4 pt-6 sm:px-6">
-        <div className="relative mx-auto flex h-64 max-w-7xl items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-brand-400 sm:h-96">
+        <div className="relative mx-auto flex h-64 max-w-7xl items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 via-brand-400 to-lime-300 sm:h-96">
           <Image src="/logo-icon.png" alt="" width={256} height={256} className="absolute -right-10 -top-10 h-72 w-72 opacity-10 brightness-0 invert sm:h-[28rem] sm:w-[28rem]" />
           <h1 className="relative text-4xl font-extrabold tracking-tight text-white sm:text-6xl">Về chúng tôi</h1>
         </div>
@@ -37,7 +37,7 @@ export default function GioiThieuPage() {
             ))}
           </div>
         </div>
-        <div className="flex min-h-72 items-end overflow-hidden rounded-3xl bg-gradient-to-t from-brand-800 to-brand-300 p-6">
+        <div className="flex min-h-72 items-end overflow-hidden rounded-3xl bg-gradient-to-t from-brand-500 to-brand-100 p-6">
           <div className="text-white">
             <Image src="/logo-trang.png" alt="Huyên Thọ" width={1200} height={317} className="mb-2 h-10 w-auto" />
             <p className="text-sm text-brand-50/90">Ảnh đội ngũ / cửa hàng sẽ đặt ở đây</p>
@@ -46,15 +46,15 @@ export default function GioiThieuPage() {
       </section>
 
       {/* Hành trình */}
-      <section className="bg-brand-950 py-16 text-white">
+      <section className="bg-brand-50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <h2 className="mb-10 text-3xl font-bold tracking-tight">Hành trình phát triển</h2>
+          <h2 className="mb-10 text-3xl font-bold tracking-tight text-stone-900">Hành trình phát triển</h2>
           <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
             {ABOUT.timeline.map((t, i) => (
-              <div key={i} className="w-72 shrink-0 snap-start rounded-3xl bg-brand-600 p-6 sm:w-80">
-                <div className="mb-16 text-5xl font-light">{t.year}</div>
-                <div className="mb-2 text-lg font-semibold">{t.title}</div>
-                <p className="text-sm text-brand-50/90">{t.text}</p>
+              <div key={i} className="w-72 shrink-0 snap-start rounded-3xl bg-white p-6 ring-1 ring-brand-100 sm:w-80">
+                <div className="mb-16 text-5xl font-light text-brand-600">{t.year}</div>
+                <div className="mb-2 text-lg font-semibold text-stone-900">{t.title}</div>
+                <p className="text-sm text-stone-600">{t.text}</p>
               </div>
             ))}
           </div>
