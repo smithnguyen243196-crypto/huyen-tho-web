@@ -44,10 +44,13 @@ function productCategory(p: PageObjectResponse["properties"]): string | null {
 }
 
 /** Bỏ phần mã nội bộ cuối tên KiotViet, vd: "OCCA 750WP - GÓI 100GAM - TT - 14★" -> "OCCA 750WP - GÓI 100GAM". */
-export function cleanName(raw: string): string {
-  let name = raw.replace(/★/g, "").trim();
-  for (let i = 0; i < 3; i++) {
-    const next = name.replace(/\s*-\s*(?:\d{1,3}|[A-ZĐ]{1,5})\s*$/u, "").trim();
+export function cleanName(raw: string, brand?: string | null): string {
+  let name = raw.replace(/★/g, "").replace(/^[:\s]+/, "").trim();
+  const esc = brand?.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const brandRe = esc ? new RegExp(`\\s*-\\s*${esc}\\s*$`, "iu") : null;
+  for (let i = 0; i < 4; i++) {
+    let next = name.replace(/\s*-\s*(?:\d{1,3}|[A-ZĐ]{1,5})\s*$/u, "").trim();
+    if (brandRe) next = next.replace(brandRe, "").trim();
     if (next === name) break;
     name = next;
   }
@@ -57,9 +60,10 @@ export function cleanName(raw: string): string {
 function mapProduct(page: PageObjectResponse): Product {
   const p = page.properties;
   const volume = getSelect(p, "Quy cách");
+  const brand = getSelect(p, "Thương hiệu");
   return {
     id: page.id,
-    name: cleanName(getRichText(p, "Tên thương phẩm và dạng thuốc") || getTitle(p, "Tên")),
+    name: cleanName(getRichText(p, "Tên thương phẩm và dạng thuốc") || getTitle(p, "Tên"), brand),
     price: getNumber(p, "Giá sản phẩm"),
     images: getFiles(p, "Hình ảnh"),
     usage: getRichText(p, "Phạm vi và phương pháp sử dụng"),
@@ -67,7 +71,7 @@ function mapProduct(page: PageObjectResponse): Product {
     detailTypes: getMultiSelect(p, "Phân Loại"),
     crops: [],
     usageStages: [],
-    distributor: getSelect(p, "Thương hiệu"),
+    distributor: brand,
     priority: getMultiSelect(p, "Trạng Thái Bán Hàng").join(", ") || null,
     managementLevel: null,
     volumes: volume ? [volume] : [],
