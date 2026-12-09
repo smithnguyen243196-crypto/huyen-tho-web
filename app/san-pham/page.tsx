@@ -15,7 +15,8 @@ export default async function SanPhamPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const products = await getAllProducts();
+  // Không gửi giá xuống trình duyệt: giá chỉ xem trong khu nội bộ.
+  const products = (await getAllProducts()).map((p) => ({ ...p, price: null }));
 
   return (
     <main className="flex-1 bg-[#f6f5f1]">

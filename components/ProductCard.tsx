@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "@/lib/notion/types";
-import { formatPrice, productTypeColor } from "@/lib/format";
+import { productTypeColor } from "@/lib/format";
 
 export default function ProductCard({ product }: { product: Product }) {
   return (
@@ -36,7 +36,7 @@ export default function ProductCard({ product }: { product: Product }) {
       {product.crops.length > 0 && (
         <p className="mb-2 line-clamp-1 text-xs text-stone-500">{product.crops.join(" · ")}</p>
       )}
-      <div className="mt-auto text-sm font-semibold text-brand-700">{formatPrice(product.price)}</div>
+      <div className="mt-auto text-sm font-semibold text-brand-700">Liên hệ báo giá</div>
     </Link>
   );
 }

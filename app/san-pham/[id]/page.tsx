@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProductMap } from "@/lib/notion/queries";
-import { formatPrice, productTypeColor } from "@/lib/format";
+import { productTypeColor } from "@/lib/format";
 import { ZaloLink } from "@/components/ZaloButton";
 import type { Metadata } from "next";
 
@@ -75,7 +75,7 @@ export default async function SanPhamDetailPage({
           )}
           <h1 className="mb-2 text-2xl font-semibold text-stone-900">{product.name}</h1>
           <p className="mb-3 text-xl font-semibold text-brand-800">
-            {formatPrice(product.price)}
+            Liên hệ báo giá
           </p>
           <div className="flex flex-wrap gap-1">
             {product.crops.map((crop) => (
