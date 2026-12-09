@@ -2,11 +2,22 @@
 
 import { useMemo, useState } from "react";
 import type { Product } from "@/lib/notion/types";
+import { PRODUCT_TYPE_ICONS } from "@/lib/format";
 import ProductCard from "./ProductCard";
 
+const NO_COMPANY = "Công ty khác";
+type GroupBy = "company" | "type" | "none";
+
 function unique(values: string[]): string[] {
-  return Array.from(new Set(values)).sort();
+  return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b, "vi"));
 }
+
+function normalize(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+}
+
+const selectClass =
+  "shrink-0 rounded-full border border-stone-200 bg-white px-3 py-2 text-[13px] text-stone-700 focus:border-brand-400 focus:outline-none sm:px-4 sm:py-2.5 sm:text-sm";
 
 export default function ProductBrowser({
   products,
@@ -18,72 +29,126 @@ export default function ProductBrowser({
   const [query, setQuery] = useState(initialQuery);
   const [crop, setCrop] = useState("");
   const [productType, setProductType] = useState("");
+  const [company, setCompany] = useState("");
+  const [groupBy, setGroupBy] = useState<GroupBy>("company");
 
   const crops = useMemo(() => unique(products.flatMap((p) => p.crops)), [products]);
   const productTypes = useMemo(
     () => unique(products.map((p) => p.productType).filter((t): t is string => Boolean(t))),
     [products]
   );
+  const companies = useMemo(
+    () => unique(products.map((p) => p.distributor ?? NO_COMPANY)),
+    [products]
+  );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalize(query.trim());
     return products.filter((product) => {
       if (crop && !product.crops.includes(crop)) return false;
       if (productType && product.productType !== productType) return false;
+      if (company && (product.distributor ?? NO_COMPANY) !== company) return false;
       if (!q) return true;
-      const haystack = [
-        product.name,
-        product.usage,
-        ...product.detailTypes,
-        ...product.crops,
-      ]
-        .join(" ")
-        .toLowerCase();
+      const haystack = normalize(
+        [product.name, product.usage, product.distributor ?? "", ...product.detailTypes, ...product.crops].join(" ")
+      );
       return haystack.includes(q);
     });
-  }, [products, query, crop, productType]);
+  }, [products, query, crop, productType, company]);
+
+  const groups = useMemo(() => {
+    if (groupBy === "none") return [{ name: "", items: filtered }];
+    const map = new Map<string, Product[]>();
+    for (const p of filtered) {
+      const key = groupBy === "company" ? p.distributor ?? NO_COMPANY : p.productType ?? "Khác";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(p);
+    }
+    return Array.from(map.entries())
+      .sort(([a], [b]) => {
+        if (a === NO_COMPANY) return 1;
+        if (b === NO_COMPANY) return -1;
+        return a.localeCompare(b, "vi");
+      })
+      .map(([name, items]) => ({ name, items: items.sort((x, y) => x.name.localeCompare(y.name, "vi")) }));
+  }, [filtered, groupBy]);
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap gap-3">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm theo tên sản phẩm, đối tượng phòng trừ..."
-          className="min-w-[240px] flex-1 rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
-        />
-        <select
-          value={crop}
-          onChange={(e) => setCrop(e.target.value)}
-          className="rounded-md border border-stone-300 px-3 py-2 text-sm"
-        >
-          <option value="">Tất cả cây trồng</option>
-          {crops.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select
-          value={productType}
-          onChange={(e) => setProductType(e.target.value)}
-          className="rounded-md border border-stone-300 px-3 py-2 text-sm"
-        >
-          <option value="">Tất cả loại thuốc</option>
-          {productTypes.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
+      {/* Danh mục theo loại thuốc */}
+      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto sm:mb-8 sm:gap-3 px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+        {["", ...productTypes].map((t) => {
+          const active = productType === t;
+          return (
+            <button
+              key={t || "all"}
+              type="button"
+              onClick={() => setProductType(t)}
+              className={`flex w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2.5 sm:w-24 sm:gap-2 sm:p-3 text-center text-xs font-medium transition ${
+                active ? "bg-brand-600 text-white shadow-lg shadow-brand-900/10" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-brand-300"
+              }`}
+            >
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl sm:h-12 sm:w-12 sm:text-2xl ${active ? "bg-white/15" : "bg-brand-50"}`}>
+                {t ? PRODUCT_TYPE_ICONS[t] ?? "🧴" : "✳️"}
+              </span>
+              <span className="leading-tight">{t ? t.replace(/^Thuốc /, "") : "Tất cả"}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <p className="mb-4 text-sm text-stone-500">{filtered.length} sản phẩm</p>
+      {/* Bộ lọc */}
+      <div className="mb-8 sm:sticky sm:top-[65px] sm:z-30 sm:rounded-2xl sm:border sm:border-stone-200/70 sm:bg-[#f6f5f1]/90 sm:px-4 sm:py-3 sm:backdrop-blur">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm tên thuốc, bệnh, sâu hại..."
+            className="min-w-0 flex-1 basis-full rounded-full border border-stone-200 bg-white px-4 py-2.5 text-base focus:border-brand-400 focus:outline-none sm:basis-60 sm:text-sm"
+          />
+          <div className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:overflow-visible sm:px-0">
+          <select value={company} onChange={(e) => setCompany(e.target.value)} className={selectClass} aria-label="Công ty">
+            <option value="">Tất cả công ty</option>
+            {companies.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          <select value={crop} onChange={(e) => setCrop(e.target.value)} className={selectClass} aria-label="Cây trồng">
+            <option value="">Tất cả cây trồng</option>
+            {crops.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)} className={selectClass} aria-label="Sắp xếp">
+            <option value="company">Xếp theo công ty</option>
+            <option value="type">Xếp theo loại thuốc</option>
+            <option value="none">Xếp theo tên A-Z</option>
+          </select>
+          </div>
+          <span className="ml-auto text-sm text-stone-500">{filtered.length} sản phẩm</span>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((product) => (
-          <ProductCard key={product.id} product={product} />
+      {filtered.length === 0 && (
+        <p className="py-16 text-center text-stone-500">Không tìm thấy sản phẩm phù hợp. Bà con thử từ khóa khác nhé.</p>
+      )}
+
+      <div className="space-y-12">
+        {groups.map((group) => (
+          <section key={group.name || "all"}>
+            {group.name && (
+              <div className="mb-4 flex items-baseline gap-3">
+                <h2 className="text-xl font-bold tracking-tight text-stone-900">{group.name}</h2>
+                <span className="text-sm text-stone-400">{group.items.length} sản phẩm</span>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+              {(groupBy === "none" ? [...group.items].sort((x, y) => x.name.localeCompare(y.name, "vi")) : group.items).map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </section>
         ))}
       </div>
     </div>

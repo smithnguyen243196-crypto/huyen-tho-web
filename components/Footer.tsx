@@ -5,7 +5,7 @@ import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
 
 export default function Footer() {
   return (
-    <footer className="mt-16 bg-brand-950 pb-28 text-brand-100 sm:pb-10">
+    <footer className="bg-brand-950 pb-28 text-brand-100 sm:pb-10">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-3 sm:px-6">
         <div>
           <Image src="/logo-trang.png" alt="Huyên Thọ" width={1200} height={317} className="mb-4 h-10 w-auto" />
