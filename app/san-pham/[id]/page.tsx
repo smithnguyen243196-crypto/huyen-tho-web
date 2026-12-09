@@ -46,7 +46,7 @@ export default async function SanPhamDetailPage({
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-      <Link href="/san-pham" className="mb-4 inline-block text-sm text-green-700 hover:underline">
+      <Link href="/san-pham" className="mb-4 inline-block text-sm text-brand-700 hover:underline">
         ← Quay lại danh sách sản phẩm
       </Link>
 
@@ -74,7 +74,7 @@ export default async function SanPhamDetailPage({
             </span>
           )}
           <h1 className="mb-2 text-2xl font-semibold text-stone-900">{product.name}</h1>
-          <p className="mb-3 text-xl font-semibold text-green-800">
+          <p className="mb-3 text-xl font-semibold text-brand-800">
             {formatPrice(product.price)}
           </p>
           <div className="flex flex-wrap gap-1">
@@ -99,13 +99,13 @@ export default async function SanPhamDetailPage({
       </div>
 
       {product.usage && (
-        <section className="mb-6 rounded-lg border border-stone-200 bg-white p-4">
+        <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-4">
           <h2 className="mb-2 font-medium text-stone-900">Hướng dẫn sử dụng</h2>
           <p className="whitespace-pre-wrap text-sm text-stone-700">{product.usage}</p>
         </section>
       )}
 
-      <section className="rounded-lg border border-stone-200 bg-white p-4">
+      <section className="rounded-2xl border border-stone-200 bg-white p-4">
         <h2 className="mb-3 font-medium text-stone-900">Thông tin chi tiết</h2>
         <dl className="space-y-2">
           <InfoRow

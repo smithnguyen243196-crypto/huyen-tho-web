@@ -1,9 +1,41 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Bảng màu thương hiệu lấy từ logo Huyên Thọ (#04842E) */
+@theme {
+  --color-brand-50: #effaf2;
+  --color-brand-100: #d7f2df;
+  --color-brand-200: #afe4c1;
+  --color-brand-300: #7bcf9a;
+  --color-brand-400: #3fb36c;
+  --color-brand-500: #16994a;
+  --color-brand-600: #04842e;
+  --color-brand-700: #036b26;
+  --color-brand-800: #055522;
+  --color-brand-900: #05461e;
+  --color-brand-950: #01270f;
+  --color-zalo: #0068ff;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--color-brand-200);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }

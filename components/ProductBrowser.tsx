@@ -51,7 +51,7 @@ export default function ProductBrowser({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm theo tên sản phẩm, đối tượng phòng trừ..."
-          className="min-w-[240px] flex-1 rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-green-600 focus:outline-none"
+          className="min-w-[240px] flex-1 rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
         />
         <select
           value={crop}

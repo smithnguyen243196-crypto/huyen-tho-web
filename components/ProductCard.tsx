@@ -6,7 +6,7 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/san-pham/${product.id}`}
-      className="flex flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm transition hover:border-green-600 hover:shadow-md"
+      className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lg hover:shadow-brand-900/5"
     >
       <div className="flex h-40 items-center justify-center bg-stone-100">
         {product.images[0] ? (
@@ -41,7 +41,7 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           ))}
         </div>
-        <div className="mt-auto pt-1 font-semibold text-green-800">
+        <div className="mt-auto pt-1 font-semibold text-brand-800">
           {formatPrice(product.price)}
         </div>
       </div>

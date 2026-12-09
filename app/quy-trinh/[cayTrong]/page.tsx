@@ -13,7 +13,7 @@ const INTERVENTION_COLORS: Record<string, string> = {
   "Trừ sâu": "bg-red-100 text-red-800",
   "Trừ bệnh": "bg-blue-100 text-blue-800",
   "Trừ cỏ": "bg-yellow-100 text-yellow-800",
-  "Dinh dưỡng - kích thích": "bg-green-100 text-green-800",
+  "Dinh dưỡng - kích thích": "bg-brand-100 text-brand-800",
   Khác: "bg-stone-100 text-stone-800",
 };
 
@@ -49,7 +49,7 @@ export default async function QuyTrinhCayTrongPage({
         </p>
       )}
 
-      <ol className="space-y-6 border-l-2 border-green-200 pl-6">
+      <ol className="space-y-6 border-l-2 border-brand-200 pl-6">
         {stages.map((stage) => {
           const items = stage.processItemIds
             .map((itemId) => processItemMap.get(itemId))
@@ -58,7 +58,7 @@ export default async function QuyTrinhCayTrongPage({
 
           return (
             <li key={stage.id} className="relative">
-              <span className="absolute -left-[29px] top-1 h-3 w-3 rounded-full bg-green-600" />
+              <span className="absolute -left-[29px] top-1 h-3 w-3 rounded-full bg-brand-600" />
               <h2 className="font-semibold text-stone-900">
                 {stage.name}
                 {(stage.nssStart !== null || stage.nssEnd !== null) && (
@@ -79,7 +79,7 @@ export default async function QuyTrinhCayTrongPage({
                     return (
                       <li
                         key={item.id}
-                        className="rounded-lg border border-stone-200 bg-white p-3"
+                        className="rounded-2xl border border-stone-200 bg-white p-3"
                       >
                         <div className="mb-1 flex flex-wrap items-center gap-2">
                           {item.interventionType && (
@@ -108,7 +108,7 @@ export default async function QuyTrinhCayTrongPage({
                               <Link
                                 key={product.id}
                                 href={`/san-pham/${product.id}`}
-                                className="rounded-full border border-green-600 px-2 py-0.5 text-xs text-green-700 hover:bg-green-50"
+                                className="rounded-full border border-brand-600 px-2 py-0.5 text-xs text-brand-700 hover:bg-brand-50"
                               >
                                 {product.name}
                               </Link>
