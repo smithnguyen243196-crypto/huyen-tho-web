@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProductMap } from "@/lib/notion/queries";
 import { formatPrice, productTypeColor } from "@/lib/format";
+import { ZaloLink } from "@/components/ZaloButton";
+import type { Metadata } from "next";
 
 export const revalidate = 300;
 
@@ -13,6 +15,20 @@ function InfoRow({ label, value }: { label: string; value: string | null }) {
       <dd className="text-sm text-stone-900">{value}</dd>
     </div>
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const product = (await getProductMap()).get(id);
+  if (!product) return {};
+  return {
+    title: product.name,
+    description: product.usage ? product.usage.slice(0, 160) : `Thông tin sản phẩm ${product.name}`,
+  };
 }
 
 export default async function SanPhamDetailPage({
@@ -72,6 +88,14 @@ export default async function SanPhamDetailPage({
             ))}
           </div>
         </div>
+      </div>
+
+      <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
+        <p className="mb-3 text-sm text-stone-700">
+          Bà con cần tư vấn liều dùng, cách phối thuốc hoặc mua sản phẩm này? Nhắn Zalo, kỹ thuật
+          viên Huyên Thọ hỗ trợ miễn phí.
+        </p>
+        <ZaloLink>Hỏi Zalo về {product.name}</ZaloLink>
       </div>
 
       {product.usage && (
