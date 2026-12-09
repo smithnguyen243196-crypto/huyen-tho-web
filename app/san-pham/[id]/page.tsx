@@ -36,6 +36,36 @@ function Text({ value }: { value: string }) {
   return <p className="whitespace-pre-line leading-relaxed text-stone-700">{value}</p>;
 }
 
+/**
+ * Liều dùng trong Notion thường dính liền: "lúa/khô vằn: ... 14 ngày lúa/lem lép hạt: ...".
+ * Tách mỗi "cây/bệnh:" thành một dòng, in đậm phần cây/bệnh.
+ */
+function Dosage({ value }: { value: string }) {
+  const parts = value
+    .split(/(?<=\bngày|[.%])\s+(?=[^.:/]{1,40}\/[^.:]{1,40}:)/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return <Text value={value} />;
+  return (
+    <ul className="space-y-2">
+      {parts.map((part, i) => {
+        const m = part.match(/^([^:]{1,70}):\s*([\s\S]*)$/);
+        return (
+          <li key={i} className="rounded-lg bg-brand-50/60 px-3 py-2 leading-relaxed text-stone-700">
+            {m ? (
+              <>
+                <span className="font-semibold text-stone-900">🔹 {m[1].charAt(0).toUpperCase() + m[1].slice(1)}:</span> {m[2]}
+              </>
+            ) : (
+              part
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Mỗi dòng (hoặc ý cách nhau bởi "•", "-", ";") thành một gạch đầu dòng. */
 function Bullets({ value }: { value: string }) {
   const items = value
@@ -158,7 +188,7 @@ export default async function SanPhamDetailPage({ params }: Params) {
             </Section>
             {(product.usage || product.techNotes) && (
               <Section title="Khuyến cáo kỹ thuật">
-                {product.usage && <Text value={product.usage} />}
+                {product.usage && <Dosage value={product.usage} />}
                 {product.techNotes && (
                   <>
                     <h3 className="mt-4 font-semibold text-stone-900">Lưu ý</h3>
