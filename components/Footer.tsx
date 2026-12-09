@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CROPS } from "@/lib/crops";
+import { NAV } from "@/lib/nav";
 import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
 
 export default function Footer() {
@@ -14,14 +14,11 @@ export default function Footer() {
           </p>
         </div>
         <div>
-          <div className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">Tra cứu</div>
-          <ul className="space-y-2 text-sm">
-            <li>
-              <Link href="/san-pham" className="hover:text-white">Sản phẩm</Link>
-            </li>
-            {Object.entries(CROPS).map(([slug, label]) => (
-              <li key={slug}>
-                <Link href={`/quy-trinh/${slug}`} className="hover:text-white">Quy trình {label.toLowerCase()}</Link>
+          <div className="mb-3 text-sm font-semibold uppercase tracking-wider text-white">Danh mục</div>
+          <ul className="grid grid-cols-2 gap-2 text-sm">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="hover:text-white">{item.label}</Link>
               </li>
             ))}
           </ul>

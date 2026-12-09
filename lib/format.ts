@@ -13,15 +13,10 @@ const PRODUCT_TYPE_COLORS: Record<string, string> = {
   "Thuốc Cỏ": "bg-amber-50 text-amber-700 ring-amber-200",
   "Thuốc Dưỡng": "bg-brand-50 text-brand-700 ring-brand-200",
   "Thuốc Khác": "bg-stone-50 text-stone-600 ring-stone-200",
+  "Thuốc Trừ Ốc": "bg-orange-50 text-orange-700 ring-orange-200",
+  "Phân Bón": "bg-lime-50 text-lime-700 ring-lime-200",
 };
 
-export const PRODUCT_TYPE_ICONS: Record<string, string> = {
-  "Thuốc Bệnh": "🍂",
-  "Thuốc Sâu/Rầy/Nhện": "🐛",
-  "Thuốc Cỏ": "🌿",
-  "Thuốc Dưỡng": "🌱",
-  "Thuốc Khác": "🧴",
-};
 
 export function productTypeColor(type: string | null): string {
   if (!type) return "bg-stone-50 text-stone-600 ring-stone-200";
