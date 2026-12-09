@@ -40,7 +40,7 @@ export default async function CongTyDetailPage({ params }: Params) {
         </nav>
         <div className="mb-8 flex items-center gap-5 rounded-3xl bg-white p-6 ring-1 ring-stone-200/70">
           {company.logo ? (
-            <Image src={company.logo} alt={company.name} width={200} height={80} className="max-h-16 w-auto object-contain" />
+            <Image src={company.logo} alt={company.name} width={200} height={80} unoptimized={company.logo.endsWith(".svg")} className="max-h-16 w-auto object-contain" />
           ) : (
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-lg font-extrabold text-white">
               {initials(company.name)}

@@ -4,10 +4,25 @@ import { slugify } from "./slug";
 export type Company = { name: string; slug: string; count: number; logo: string | null };
 
 /**
- * Logo công ty: đặt file vào public/logos/<slug>.png (vd: public/logos/syngenta.png)
- * rồi thêm slug vào danh sách dưới đây.
+ * Logo công ty (lấy từ thư mục "Logo CTY" của anh Smith): file ở public/logos/<slug>.png,
+ * slug là tên "Thương hiệu" trong Notion bỏ dấu. Thêm công ty mới: chép file rồi thêm 1 dòng.
  */
-const LOGOS: Record<string, string> = {};
+const LOGOS: Record<string, string> = {
+  "a-chau": "/logos/a-chau.png",
+  adc: "/logos/adc.png",
+  agrijapan: "/logos/agrijapan.png",
+  agrotech: "/logos/agrotech.png",
+  "an-phat-nong": "/logos/an-phat-nong.png",
+  bayer: "/logos/bayer.svg",
+  biocrop: "/logos/biocrop.png",
+  corteva: "/logos/corteva.png",
+  "euro-tech": "/logos/euro-tech.png",
+  "hop-tri": "/logos/hop-tri.png",
+  ifarm: "/logos/ifarm.png",
+  "loc-troi": "/logos/loc-troi.png",
+  "sumitomo-chemical": "/logos/sumitomo-chemical.png",
+  "tan-hung": "/logos/tan-hung.png",
+};
 
 export function companiesFrom(products: Product[]): Company[] {
   const map = new Map<string, number>();
@@ -17,7 +32,8 @@ export function companiesFrom(products: Product[]): Company[] {
       const slug = slugify(name);
       return { name, slug, count, logo: LOGOS[slug] ?? null };
     })
-    .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    // Công ty có logo lên trước, rồi công ty nhiều sản phẩm.
+    .sort((a, b) => Number(!!b.logo) - Number(!!a.logo) || b.count - a.count || a.name.localeCompare(b.name, "vi"));
 }
 
 export function initials(name: string): string {

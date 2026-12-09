@@ -31,7 +31,7 @@ export default async function CongTyPage() {
             >
               <div className="mb-4 flex h-20 w-full items-center justify-center">
                 {c.logo ? (
-                  <Image src={c.logo} alt={c.name} width={200} height={80} className="max-h-20 w-auto object-contain grayscale transition group-hover:grayscale-0" />
+                  <Image src={c.logo} alt={c.name} width={200} height={80} unoptimized={c.logo.endsWith(".svg")} className="max-h-20 w-auto object-contain transition group-hover:scale-105" />
                 ) : (
                   <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-lg font-extrabold text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white">
                     {initials(c.name)}
