@@ -34,22 +34,40 @@ async function queryAll(dataSourceId: string): Promise<PageObjectResponse[]> {
   }
 }
 
+/** Nhóm công dụng: "Phân Loại" (multi-select) trong Notion; phân bón lấy theo "Nhóm hàng KiotViet". */
+function productCategory(p: PageObjectResponse["properties"]): string | null {
+  const group = getSelect(p, "Nhóm hàng KiotViet") ?? "";
+  if (/^Phân/i.test(group)) return "Phân Bón";
+  const types = getMultiSelect(p, "Phân Loại");
+  if (types.includes("Trừ cỏ Dại")) return "Thuốc Trừ Cỏ";
+  return types[0] ?? null;
+}
+
 function mapProduct(page: PageObjectResponse): Product {
   const p = page.properties;
+  const volume = getSelect(p, "Quy cách");
   return {
     id: page.id,
-    name: getTitle(p, "Tên sản phẩm"),
-    price: getNumber(p, "Giá bán"),
+    name: getTitle(p, "Tên"),
+    price: getNumber(p, "Giá sản phẩm"),
     images: getFiles(p, "Hình ảnh"),
-    usage: getRichText(p, "Hướng dẫn sử dụng"),
-    productType: getSelect(p, "Loại Thuốc"),
-    detailTypes: getMultiSelect(p, "Loại thuốc cụ thể"),
-    crops: getMultiSelect(p, "Cây Trồng áp dụng"),
-    usageStages: getMultiSelect(p, "Giai đoạn sử dụng"),
-    distributor: getSelect(p, "CTY phân phối"),
-    priority: getSelect(p, "Mức độ ưu tiên bán"),
-    managementLevel: getSelect(p, "Mức độ Quản Lý"),
-    volumes: getMultiSelect(p, "Thể tích"),
+    usage: getRichText(p, "Phạm vi và phương pháp sử dụng"),
+    productType: productCategory(p),
+    detailTypes: getMultiSelect(p, "Phân Loại"),
+    crops: [],
+    usageStages: [],
+    distributor: getSelect(p, "Thương hiệu"),
+    priority: getMultiSelect(p, "Trạng Thái Bán Hàng").join(", ") || null,
+    managementLevel: null,
+    volumes: volume ? [volume] : [],
+    code: getSelect(p, "Mã CODE"),
+    activeIngredient: getRichText(p, "Hoạt chất và hàm lượng"),
+    shortDesc: getRichText(p, "Mô tả nhanh sản phẩm"),
+    strengths: getRichText(p, "Điểm mạnh kỹ thuật"),
+    techNotes: getRichText(p, "Lưu ý kỹ thuật"),
+    manufacturer: getRichText(p, "Nhà sản xuất"),
+    origin: getRichText(p, "Nước sản xuất"),
+    regNo: getRichText(p, "Số đăng ký"),
   };
 }
 
@@ -98,6 +116,14 @@ function mapCompanyProcess(page: PageObjectResponse): CompanyProcess {
 export const getAllProducts = cache(async (): Promise<Product[]> => {
   const pages = await queryAll(DATA_SOURCE_IDS.sanPham);
   return pages.map(mapProduct);
+});
+
+/** Sản phẩm hiện trên web công khai: chỉ những sản phẩm đã có ảnh, xếp theo Mã CODE rồi tên. */
+export const getPublicProducts = cache(async (): Promise<Product[]> => {
+  const all = await getAllProducts();
+  return all
+    .filter((p) => p.images.length > 0 && p.name)
+    .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"));
 });
 
 export const getProductMap = cache(async (): Promise<Map<string, Product>> => {

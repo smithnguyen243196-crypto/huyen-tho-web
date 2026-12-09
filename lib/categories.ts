@@ -3,22 +3,28 @@ import { slugify } from "./slug";
 /** Nhóm công dụng, theo thứ tự hiển thị. Giá trị khớp cột "Loại Thuốc" trong Notion. */
 export const CATEGORY_ORDER = [
   "Thuốc Trừ Ốc",
-  "Thuốc Cỏ",
-  "Thuốc Sâu/Rầy/Nhện",
-  "Thuốc Bệnh",
-  "Thuốc Dưỡng",
+  "Thuốc Trừ Cỏ",
+  "Thuốc Trừ Sâu",
+  "Thuốc Trừ Bệnh",
+  "Dinh Dưỡng",
+  "Điều Hòa Sinh Trưởng",
   "Phân Bón",
-  "Thuốc Khác",
+  "Thuốc xử lý giống",
+  "Thuốc diệt chuột",
+  "Chất Hỗ Trợ",
 ];
 
 export const CATEGORY_ICONS: Record<string, string> = {
   "Thuốc Trừ Ốc": "🐌",
-  "Thuốc Cỏ": "🌿",
-  "Thuốc Sâu/Rầy/Nhện": "🐛",
-  "Thuốc Bệnh": "🍂",
-  "Thuốc Dưỡng": "🌱",
+  "Thuốc Trừ Cỏ": "🌿",
+  "Thuốc Trừ Sâu": "🐛",
+  "Thuốc Trừ Bệnh": "🍂",
+  "Dinh Dưỡng": "🌱",
+  "Điều Hòa Sinh Trưởng": "📈",
   "Phân Bón": "🧺",
-  "Thuốc Khác": "🧴",
+  "Thuốc xử lý giống": "🌾",
+  "Thuốc diệt chuột": "🐀",
+  "Chất Hỗ Trợ": "💧",
 };
 
 export const OTHER_CATEGORY = "Khác";
@@ -28,7 +34,8 @@ export function categoryOf(productType: string | null): string {
 }
 
 export function categoryLabel(cat: string): string {
-  return cat.replace(/^Thuốc /, "").replace(/^Trừ /, "Trừ ");
+  const short = cat.replace(/^Thuốc /i, "");
+  return short.charAt(0).toUpperCase() + short.slice(1);
 }
 
 export function categoryIcon(cat: string): string {

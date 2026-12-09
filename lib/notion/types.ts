@@ -12,6 +12,14 @@ export type Product = {
   priority: string | null;
   managementLevel: string | null;
   volumes: string[];
+  code: string | null;
+  activeIngredient: string;
+  shortDesc: string;
+  strengths: string;
+  techNotes: string;
+  manufacturer: string;
+  origin: string;
+  regNo: string;
 };
 
 export type GrowthStage = {

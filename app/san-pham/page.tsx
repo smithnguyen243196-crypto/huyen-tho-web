@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { getAllProducts } from "@/lib/notion/queries";
+import { getPublicProducts } from "@/lib/notion/queries";
 import ProductBrowser from "@/components/ProductBrowser";
+import { toCard } from "@/lib/card";
 import PageHero from "@/components/PageHero";
 
 export const revalidate = 300;
@@ -17,7 +18,7 @@ export default async function SanPhamPage({
 }) {
   const { q, loai } = await searchParams;
   // Không gửi giá xuống trình duyệt: giá chỉ xem trong khu nội bộ.
-  const products = (await getAllProducts()).map((p) => ({ ...p, price: null }));
+  const products = (await getPublicProducts()).map(toCard);
 
   return (
     <main className="flex-1 bg-[#f6f5f1]">

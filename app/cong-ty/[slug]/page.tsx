@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllProducts } from "@/lib/notion/queries";
+import { getPublicProducts } from "@/lib/notion/queries";
 import { companiesFrom, initials } from "@/lib/companies";
 import ProductBrowser from "@/components/ProductBrowser";
+import { toCard } from "@/lib/card";
 
 export const revalidate = 300;
 
 type Params = { params: Promise<{ slug: string }> };
 
 async function load(slug: string) {
-  const products = await getAllProducts();
+  const products = await getPublicProducts();
   const company = companiesFrom(products).find((c) => c.slug === slug);
   if (!company) return null;
   return {
     company,
-    products: products.filter((p) => p.distributor === company.name).map((p) => ({ ...p, price: null })),
+    products: products.filter((p) => p.distributor === company.name).map(toCard),
   };
 }
 

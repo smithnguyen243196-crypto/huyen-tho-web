@@ -53,7 +53,7 @@ export default function ProductBrowser({
       if (company && (product.distributor ?? NO_COMPANY) !== company) return false;
       if (!q) return true;
       const haystack = normalize(
-        [product.name, product.usage, product.distributor ?? "", ...product.detailTypes, ...product.crops].join(" ")
+        [product.name, product.usage, product.shortDesc, product.activeIngredient, product.distributor ?? "", product.code ?? "", ...product.detailTypes].join(" ")
       );
       return haystack.includes(q);
     });
@@ -73,7 +73,7 @@ export default function ProductBrowser({
         : Array.from(map.keys()).sort((a, b) => (a === NO_COMPANY ? 1 : b === NO_COMPANY ? -1 : a.localeCompare(b, "vi")));
     return order
       .map((name) => [name, map.get(name)!] as const)
-      .map(([name, items]) => ({ name, items: items.sort((x, y) => x.name.localeCompare(y.name, "vi")) }));
+      .map(([name, items]) => ({ name, items }));
   }, [filtered, groupBy]);
 
   return (

@@ -22,6 +22,37 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="mb-3 border-b border-brand-100 pb-2 text-sm font-bold uppercase tracking-wider text-brand-700">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Text({ value }: { value: string }) {
+  return <p className="whitespace-pre-line leading-relaxed text-stone-700">{value}</p>;
+}
+
+/** Mỗi dòng (hoặc ý cách nhau bởi "•", "-", ";") thành một gạch đầu dòng. */
+function Bullets({ value }: { value: string }) {
+  const items = value
+    .split(/\n|•|(?:^|\s)-\s|;/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+  return (
+    <ul className="mt-2 space-y-2">
+      {items.map((it, i) => (
+        <li key={i} className="flex gap-2.5 leading-relaxed text-stone-700">
+          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+          {it}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function InfoRow({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
@@ -38,6 +69,7 @@ export default async function SanPhamDetailPage({ params }: Params) {
   if (!product) notFound();
 
   const blocks = await getPageBlocks(id).catch(() => []);
+  const hasStructuredBody = blocks.some((b) => b.type === "heading_1");
 
   return (
     <main className="flex-1 bg-[#f6f5f1]">
@@ -95,30 +127,53 @@ export default async function SanPhamDetailPage({ params }: Params) {
           </div>
         </section>
 
-        {/* Nội dung chi tiết từ trang Notion */}
-        {blocks.length > 0 ? (
-          <article className="mb-6 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
+        {/* Nội dung: nếu thân trang Notion đã viết theo mẫu (có Heading 1) thì dùng nguyên văn,
+            còn không thì dựng các mục từ thuộc tính sản phẩm. */}
+        {hasStructuredBody ? (
+          <article className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
             <NotionContent blocks={blocks} />
           </article>
         ) : (
-          product.usage && (
-            <article className="mb-6 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
-              <h2 className="mb-3 border-b border-brand-100 pb-2 text-sm font-bold uppercase tracking-wider text-brand-700">
-                Hướng dẫn sử dụng
-              </h2>
-              <p className="whitespace-pre-wrap leading-relaxed text-stone-700">{product.usage}</p>
-            </article>
-          )
+          <article className="space-y-8 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
+            {(product.strengths || product.shortDesc) && (
+              <Section title="Hiệu quả thực tế">
+                {product.shortDesc && <Text value={product.shortDesc} />}
+                {product.strengths && (
+                  <>
+                    <h3 className="mt-4 text-lg font-bold text-stone-900">Công dụng nổi bật</h3>
+                    <Bullets value={product.strengths} />
+                  </>
+                )}
+              </Section>
+            )}
+            <Section title="Thông tin kỹ thuật">
+              <dl>
+                <InfoRow label="Hoạt chất / hàm lượng" value={product.activeIngredient || null} />
+                <InfoRow label="Nhóm" value={product.detailTypes.join(", ") || null} />
+                <InfoRow label="Quy cách" value={product.volumes.join(", ") || null} />
+                <InfoRow label="Nhà sản xuất" value={product.manufacturer || product.distributor} />
+                <InfoRow label="Xuất xứ" value={product.origin || null} />
+                <InfoRow label="Số đăng ký" value={product.regNo || null} />
+              </dl>
+            </Section>
+            {(product.usage || product.techNotes) && (
+              <Section title="Khuyến cáo kỹ thuật">
+                {product.usage && <Text value={product.usage} />}
+                {product.techNotes && (
+                  <>
+                    <h3 className="mt-4 font-semibold text-stone-900">Lưu ý</h3>
+                    <Text value={product.techNotes} />
+                  </>
+                )}
+              </Section>
+            )}
+            {blocks.length > 0 && (
+              <Section title="Chi tiết sản phẩm">
+                <NotionContent blocks={blocks} />
+              </Section>
+            )}
+          </article>
         )}
-
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
-          <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-brand-700">Thông tin thêm</h2>
-          <dl>
-            <InfoRow label="Loại thuốc cụ thể" value={product.detailTypes.join(", ") || null} />
-            <InfoRow label="Giai đoạn sử dụng" value={product.usageStages.join(", ") || null} />
-            <InfoRow label="Công ty" value={product.distributor} />
-          </dl>
-        </section>
       </div>
     </main>
   );

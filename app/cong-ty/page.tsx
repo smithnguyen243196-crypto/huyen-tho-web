@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getAllProducts } from "@/lib/notion/queries";
+import { getPublicProducts } from "@/lib/notion/queries";
 import { companiesFrom, initials } from "@/lib/companies";
 import PageHero from "@/components/PageHero";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CongTyPage() {
-  const companies = companiesFrom(await getAllProducts());
+  const companies = companiesFrom(await getPublicProducts());
 
   return (
     <main className="flex-1 bg-[#f6f5f1]">
