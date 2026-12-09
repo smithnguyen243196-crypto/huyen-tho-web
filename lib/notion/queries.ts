@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { collectPaginatedAPI } from "@notionhq/client";
-import type { PageObjectResponse, QueryDataSourceParameters } from "@notionhq/client";
+import type { BlockObjectResponse, PageObjectResponse, QueryDataSourceParameters } from "@notionhq/client";
 import { notion, DATA_SOURCE_IDS } from "./client";
 import {
   isFullPage,
@@ -109,4 +109,21 @@ export const getProcessItemMap = cache(async (): Promise<Map<string, ProcessItem
 export const getCompanyProcesses = cache(async (): Promise<CompanyProcess[]> => {
   const pages = await queryAll(DATA_SOURCE_IDS.quyTrinhCty);
   return pages.map(mapCompanyProcess);
+});
+
+/** Nội dung trang Notion của sản phẩm (phần thân trang): công dụng, thông tin kỹ thuật, khuyến cáo... */
+export const getPageBlocks = cache(async (pageId: string): Promise<BlockObjectResponse[]> => {
+  const blocks = await collectPaginatedAPI(notion.blocks.children.list, {
+    block_id: pageId,
+    page_size: 100,
+  });
+  const full = blocks.filter((b): b is BlockObjectResponse => "type" in b);
+  // Lấy thêm 1 cấp con (ví dụ: gạch đầu dòng lồng nhau, toggle)
+  return Promise.all(
+    full.map(async (b) => {
+      if (!b.has_children || b.type === "child_page" || b.type === "child_database") return b;
+      const kids = await collectPaginatedAPI(notion.blocks.children.list, { block_id: b.id, page_size: 100 });
+      return Object.assign(b, { children: kids.filter((k): k is BlockObjectResponse => "type" in k) });
+    })
+  );
 });
