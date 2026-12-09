@@ -119,12 +119,14 @@ export default function ProductBrowser({
             ))}
           </select>
           )}
+          {crops.length > 0 && (
           <select value={crop} onChange={(e) => setCrop(e.target.value)} className={selectClass} aria-label="Cây trồng">
             <option value="">Tất cả cây trồng</option>
             {crops.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
+          )}
           <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as GroupBy)} className={selectClass} aria-label="Sắp xếp">
             <option value="type">Xếp theo công dụng</option>
             {!hideCompanyFilter && <option value="company">Xếp theo công ty</option>}

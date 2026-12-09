@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/lib/notion/types";
 import { productTypeColor } from "@/lib/format";
+import SafeImg from "./SafeImg";
 
 export default function ProductCard({ product }: { product: Product }) {
   return (
@@ -19,11 +20,9 @@ export default function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="mb-3 flex h-28 items-center justify-center rounded-xl bg-stone-50 sm:h-32">
         {product.images[0] ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <SafeImg
             src={product.images[0]}
             alt={product.name}
-            loading="lazy"
             className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105"
           />
         ) : (

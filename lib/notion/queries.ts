@@ -43,12 +43,23 @@ function productCategory(p: PageObjectResponse["properties"]): string | null {
   return types[0] ?? null;
 }
 
+/** Bỏ phần mã nội bộ cuối tên KiotViet, vd: "OCCA 750WP - GÓI 100GAM - TT - 14★" -> "OCCA 750WP - GÓI 100GAM". */
+export function cleanName(raw: string): string {
+  let name = raw.replace(/★/g, "").trim();
+  for (let i = 0; i < 3; i++) {
+    const next = name.replace(/\s*-\s*(?:\d{1,3}|[A-ZĐ]{1,5})\s*$/u, "").trim();
+    if (next === name) break;
+    name = next;
+  }
+  return name;
+}
+
 function mapProduct(page: PageObjectResponse): Product {
   const p = page.properties;
   const volume = getSelect(p, "Quy cách");
   return {
     id: page.id,
-    name: getTitle(p, "Tên"),
+    name: cleanName(getRichText(p, "Tên thương phẩm và dạng thuốc") || getTitle(p, "Tên")),
     price: getNumber(p, "Giá sản phẩm"),
     images: getFiles(p, "Hình ảnh"),
     usage: getRichText(p, "Phạm vi và phương pháp sử dụng"),

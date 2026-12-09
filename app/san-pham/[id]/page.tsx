@@ -5,6 +5,7 @@ import { getPageBlocks, getProductMap } from "@/lib/notion/queries";
 import { productTypeColor } from "@/lib/format";
 import { ZaloLink } from "@/components/ZaloButton";
 import NotionContent from "@/components/NotionContent";
+import SafeImg from "@/components/SafeImg";
 import { TEL_URL, ZALO_PHONE_DISPLAY } from "@/lib/contact";
 
 export const revalidate = 300;
@@ -84,8 +85,7 @@ export default async function SanPhamDetailPage({ params }: Params) {
         <section className="mb-6 grid gap-6 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:grid-cols-[240px_1fr] sm:p-8">
           <div className="flex h-56 items-center justify-center rounded-2xl bg-stone-50 sm:h-60">
             {product.images[0] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={product.images[0]} alt={product.name} className="h-full w-full object-contain p-4" />
+              <SafeImg src={product.images[0]} alt={product.name} className="h-full w-full object-contain p-4" />
             ) : (
               <span className="text-5xl opacity-60">🧪</span>
             )}
