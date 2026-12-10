@@ -99,7 +99,12 @@ export default async function SanPhamDetailPage({ params }: Params) {
   const product = (await getProductMap()).get(id);
   if (!product) notFound();
 
-  const blocks = await getPageBlocks(id).catch(() => []);
+  // Bỏ các dòng nháp còn ghi chú "[CẦN BỔ SUNG ...]" để khách không thấy.
+  const blocks = (await getPageBlocks(id).catch(() => [])).filter((b) => {
+    const data = (b as unknown as Record<string, { rich_text?: { plain_text: string }[] }>)[b.type];
+    const text = data?.rich_text?.map((t) => t.plain_text).join("") ?? "";
+    return !/CẦN BỔ SUNG/i.test(text);
+  });
   const hasStructuredBody = blocks.some((b) => b.type === "heading_1");
 
   return (
@@ -160,9 +165,34 @@ export default async function SanPhamDetailPage({ params }: Params) {
         {/* Nội dung: nếu thân trang Notion đã viết theo mẫu (có Heading 1) thì dùng nguyên văn,
             còn không thì dựng các mục từ thuộc tính sản phẩm. */}
         {hasStructuredBody ? (
-          <article className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
-            <NotionContent blocks={blocks} />
-          </article>
+          <>
+            <article className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
+              <NotionContent blocks={blocks} />
+            </article>
+            {/* Thông tin theo nhãn đăng ký (từ các cột Notion), bổ sung cho phần viết tay ở trên. */}
+            {(product.usage || product.regNo || product.techNotes) && (
+              <article className="mt-6 space-y-8 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
+                <Section title="Thông tin theo nhãn đăng ký">
+                  <dl>
+                    <InfoRow label="Hoạt chất / hàm lượng" value={product.activeIngredient || null} />
+                    <InfoRow label="Nhà sản xuất" value={product.manufacturer || product.distributor} />
+                    <InfoRow label="Xuất xứ" value={product.origin || null} />
+                    <InfoRow label="Số đăng ký" value={product.regNo || null} />
+                  </dl>
+                </Section>
+                {product.usage && (
+                  <Section title="Liều dùng theo nhãn">
+                    <Dosage value={product.usage} />
+                  </Section>
+                )}
+                {product.techNotes && (
+                  <Section title="Lưu ý khi sử dụng">
+                    <Text value={product.techNotes} />
+                  </Section>
+                )}
+              </article>
+            )}
+          </>
         ) : (
           <article className="space-y-8 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-8">
             {(product.strengths || product.shortDesc) && (
