@@ -1,20 +1,34 @@
-import { getAllProducts } from "@/lib/notion/queries";
+import type { Metadata } from "next";
+import { getPublicProducts } from "@/lib/notion/queries";
 import ProductBrowser from "@/components/ProductBrowser";
+import { toCard } from "@/lib/card";
+import PageHero from "@/components/PageHero";
 
-export const revalidate = 300;
+export const revalidate = 600;
+
+export const metadata: Metadata = {
+  title: "Sản phẩm",
+  description: "Thuốc bảo vệ thực vật và phân bón Huyên Thọ phân phối, xếp theo công dụng: trừ ốc, cỏ, sâu rầy, bệnh, dưỡng, phân bón.",
+};
 
 export default async function SanPhamPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; loai?: string }>;
 }) {
-  const { q } = await searchParams;
-  const products = await getAllProducts();
+  const { q, loai } = await searchParams;
+  // Không gửi giá xuống trình duyệt: giá chỉ xem trong khu nội bộ.
+  const products = (await getPublicProducts()).map(toCard);
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-      <h1 className="mb-6 text-xl font-semibold text-stone-900">Danh sách sản phẩm</h1>
-      <ProductBrowser products={products} initialQuery={q ?? ""} />
+    <main className="flex-1 bg-[#f6f5f1]">
+      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+        <PageHero title="Sản phẩm theo công dụng">
+          Sản phẩm từ nhiều công ty, xếp theo công dụng: trừ ốc, cỏ, sâu rầy, bệnh, dưỡng cây và phân
+          bón. Chọn nhóm hoặc tìm theo tên để xem nhanh.
+        </PageHero>
+        <ProductBrowser products={products} initialQuery={q ?? ""} initialCategory={loai ?? ""} defaultGroup="type" />
+      </div>
     </main>
   );
 }

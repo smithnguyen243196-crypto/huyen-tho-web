@@ -22,7 +22,7 @@ Mở lần lượt 4 database sau trong Notion, mỗi database bấm **···** 
 ## 3. Cấu hình biến môi trường
 
 ```bash
-cp .env.local.example .env.local
+cp .env.example .env.local
 ```
 
 Mở `.env.local`, dán `NOTION_TOKEN` vừa copy, và đặt `INTERNAL_ACCESS_PASSWORD` là mật khẩu bạn muốn dùng chung cho khu vực nội bộ (`/noi-bo`). 4 dòng `NOTION_DS_*` đã điền sẵn theo đúng workspace hiện tại, không cần đổi trừ khi bạn tạo database mới.
