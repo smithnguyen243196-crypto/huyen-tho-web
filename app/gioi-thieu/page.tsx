@@ -76,6 +76,17 @@ export default function GioiThieuPage() {
         <p className="mx-auto mb-8 max-w-2xl text-lg text-stone-600">{ABOUT.commitment}</p>
         <ZaloLink />
       </section>
+
+      {/* Trở thành đại lý */}
+      <section className="px-4 pb-20 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 rounded-3xl bg-brand-50 p-8 ring-1 ring-brand-100 sm:flex-row sm:items-center sm:justify-between sm:p-12">
+          <div className="max-w-2xl">
+            <h2 className="mb-3 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">{ABOUT.partner.title}</h2>
+            <p className="text-stone-600">{ABOUT.partner.text}</p>
+          </div>
+          <ZaloLink className="shrink-0">Nhắn Zalo hợp tác</ZaloLink>
+        </div>
+      </section>
     </main>
   );
 }
