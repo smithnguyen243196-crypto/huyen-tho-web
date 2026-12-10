@@ -128,6 +128,23 @@ function mapCompanyProcess(page: PageObjectResponse): CompanyProcess {
   };
 }
 
+/** Dữ liệu thô cho trang quản trị (mọi sản phẩm, kể cả chưa có ảnh). */
+export const getAdminRows = cache(async () => {
+  const pages = await queryAll(DATA_SOURCE_IDS.sanPham);
+  return pages.map((page) => {
+    const p = page.properties;
+    const brand = getSelect(p, "Thương hiệu");
+    return {
+      id: page.id,
+      name: getTitle(p, "Tên") || getRichText(p, "Tên thương phẩm và dạng thuốc"),
+      brand: brand ?? "",
+      code: getSelect(p, "Mã CODE") ?? "",
+      image: getFiles(p, "Hình ảnh")[0] ?? null,
+      status: getSelect(p, "Trạng Thái Xử lý") ?? "",
+    };
+  });
+});
+
 export const getAllProducts = cache(async (): Promise<Product[]> => {
   const pages = await queryAll(DATA_SOURCE_IDS.sanPham);
   return pages.map(mapProduct);
