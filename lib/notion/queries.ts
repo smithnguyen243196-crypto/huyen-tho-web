@@ -13,6 +13,7 @@ import {
   getRelationIds,
 } from "./mappers";
 import type { Product, GrowthStage, ProcessItem, CompanyProcess } from "./types";
+import { stampedImages } from "@/lib/stamped";
 
 const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
 
@@ -61,11 +62,14 @@ function mapProduct(page: PageObjectResponse): Product {
   const p = page.properties;
   const volume = getSelect(p, "Quy cách");
   const brand = getSelect(p, "Thương hiệu");
+  const kiotCode = (getRichText(p, "Mã KiotViet") || getSelect(p, "Mã KiotViet") || "").trim() || null;
+  const stamped = stampedImages(kiotCode);
   return {
     id: page.id,
     name: cleanName(getRichText(p, "Tên thương phẩm và dạng thuốc") || getTitle(p, "Tên"), brand),
     price: getNumber(p, "Giá sản phẩm"),
-    images: getFiles(p, "Hình ảnh"),
+    // Ưu tiên ảnh đã đóng logo tròn Huyên Thọ; chưa có thì dùng ảnh trong Notion (chỉ dùng nội bộ).
+    images: stamped.length ? stamped : getFiles(p, "Hình ảnh"),
     usage: getRichText(p, "Phạm vi và phương pháp sử dụng"),
     productType: productCategory(p),
     detailTypes: getMultiSelect(p, "Phân Loại"),
@@ -76,6 +80,8 @@ function mapProduct(page: PageObjectResponse): Product {
     managementLevel: null,
     volumes: volume ? [volume] : [],
     code: getSelect(p, "Mã CODE"),
+    kiotCode,
+    stamped: stamped.length > 0,
     activeIngredient: getRichText(p, "Hoạt chất và hàm lượng"),
     shortDesc: getRichText(p, "Mô tả nhanh sản phẩm"),
     strengths: getRichText(p, "Điểm mạnh kỹ thuật"),
@@ -150,11 +156,11 @@ export const getAllProducts = cache(async (): Promise<Product[]> => {
   return pages.map(mapProduct);
 });
 
-/** Sản phẩm hiện trên web công khai: chỉ những sản phẩm đã có ảnh, xếp theo Mã CODE rồi tên. */
+/** Sản phẩm hiện trên web công khai: chỉ những sản phẩm đã có ảnh đóng logo tròn Huyên Thọ, xếp theo Mã CODE rồi tên. */
 export const getPublicProducts = cache(async (): Promise<Product[]> => {
   const all = await getAllProducts();
   return all
-    .filter((p) => p.images.length > 0 && p.name)
+    .filter((p) => p.stamped && p.name)
     .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"));
 });
 

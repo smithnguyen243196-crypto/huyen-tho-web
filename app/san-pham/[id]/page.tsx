@@ -97,7 +97,7 @@ function InfoRow({ label, value }: { label: string; value: string | null }) {
 export default async function SanPhamDetailPage({ params }: Params) {
   const { id } = await params;
   const product = (await getProductMap()).get(id);
-  if (!product) notFound();
+  if (!product || !product.stamped) notFound();
 
   // Bỏ các dòng nháp còn ghi chú "[CẦN BỔ SUNG ...]" để khách không thấy.
   const blocks = (await getPageBlocks(id).catch(() => [])).filter((b) => {
@@ -118,11 +118,22 @@ export default async function SanPhamDetailPage({ params }: Params) {
 
         {/* Phần đầu */}
         <section className="mb-6 grid gap-6 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:grid-cols-[240px_1fr] sm:p-8">
-          <div className="flex h-56 items-center justify-center rounded-2xl bg-stone-50 sm:h-60">
-            {product.images[0] ? (
-              <SafeImg src={product.images[0]} alt={product.name} className="h-full w-full object-contain p-4" />
-            ) : (
-              <span className="text-5xl opacity-60">🧪</span>
+          <div>
+            <div className="flex h-56 items-center justify-center rounded-2xl bg-stone-50 sm:h-60">
+              {product.images[0] ? (
+                <SafeImg src={product.images[0]} alt={product.name} className="h-full w-full object-contain p-4" />
+              ) : (
+                <span className="text-5xl opacity-60">🧪</span>
+              )}
+            </div>
+            {product.images.length > 1 && (
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {product.images.slice(1, 4).map((src) => (
+                  <a key={src} href={src} target="_blank" rel="noopener" className="flex h-20 items-center justify-center rounded-xl bg-stone-50 ring-1 ring-stone-200/70 hover:ring-brand-500">
+                    <SafeImg src={src} alt={product.name} className="h-full w-full object-contain p-1" />
+                  </a>
+                ))}
+              </div>
             )}
           </div>
           <div className="flex flex-col">

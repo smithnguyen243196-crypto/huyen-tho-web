@@ -13,6 +13,8 @@ export type Product = {
   managementLevel: string | null;
   volumes: string[];
   code: string | null;
+  kiotCode: string | null;
+  stamped: boolean;
   activeIngredient: string;
   shortDesc: string;
   strengths: string;
