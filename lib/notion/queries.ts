@@ -200,7 +200,7 @@ export const getPublicProducts = cache(
         .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"))
         .map(toPublicCard);
     },
-    ["public-products-v3"],
+    ["public-products-v4"],
     { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS] }
   )
 );
@@ -218,7 +218,7 @@ export const getPublicProduct = cache(async (id: string): Promise<Product | null
         return null;
       }
     },
-    ["public-product-v3", id],
+    ["public-product-v4", id],
     { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS, productTag(id)] }
   )();
 });
