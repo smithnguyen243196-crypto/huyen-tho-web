@@ -21,7 +21,7 @@ export default async function DangNhapPage({
         </p>
       )}
       <form action={loginAction} className="space-y-3">
-        <input type="hidden" name="from" value={from ?? "/noi-bo"} />
+        <input type="hidden" name="from" value={from && from !== "/noi-bo" ? from : "/noi-bo/quan-tri"} />
         <input
           type="password"
           name="password"

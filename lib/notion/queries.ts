@@ -163,8 +163,18 @@ export const getProductMap = cache(async (): Promise<Map<string, Product>> => {
   return new Map(products.map((product) => [product.id, product]));
 });
 
+/** Các bảng quy trình cũ có thể chưa chia sẻ cho integration: khi lỗi thì trả rỗng, không làm sập trang. */
+async function queryOptional(dataSourceId: string): Promise<PageObjectResponse[]> {
+  try {
+    return await queryAll(dataSourceId);
+  } catch (e) {
+    console.warn(`Bỏ qua bảng Notion ${dataSourceId}:`, (e as Error).message);
+    return [];
+  }
+}
+
 export const getGrowthStages = cache(async (crop: string): Promise<GrowthStage[]> => {
-  const pages = await queryAll(DATA_SOURCE_IDS.giaiDoan);
+  const pages = await queryOptional(DATA_SOURCE_IDS.giaiDoan);
   return pages
     .map(mapGrowthStage)
     .filter((stage) => stage.crop === crop)
@@ -172,12 +182,12 @@ export const getGrowthStages = cache(async (crop: string): Promise<GrowthStage[]
 });
 
 export const getProcessItemMap = cache(async (): Promise<Map<string, ProcessItem>> => {
-  const pages = await queryAll(DATA_SOURCE_IDS.mucQuyTrinh);
+  const pages = await queryOptional(DATA_SOURCE_IDS.mucQuyTrinh);
   return new Map(pages.map((page) => [page.id, mapProcessItem(page)]));
 });
 
 export const getCompanyProcesses = cache(async (): Promise<CompanyProcess[]> => {
-  const pages = await queryAll(DATA_SOURCE_IDS.quyTrinhCty);
+  const pages = await queryOptional(DATA_SOURCE_IDS.quyTrinhCty);
   return pages.map(mapCompanyProcess);
 });
 
