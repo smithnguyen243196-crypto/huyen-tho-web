@@ -8,11 +8,20 @@ export const metadata: Metadata = { title: "Giới thiệu", description: "Giớ
 export default function GioiThieuPage() {
   return (
     <main className="flex-1">
-      {/* Banner */}
+      {/* Ảnh tập thể Huyên Thọ */}
       <section className="px-4 pt-6 sm:px-6">
-        <div className="relative mx-auto flex h-64 max-w-7xl items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-brand-500 via-brand-400 to-lime-300 sm:h-96">
-          <Image src="/logo-icon.png" alt="" width={256} height={256} className="absolute -right-10 -top-10 h-72 w-72 opacity-10 brightness-0 invert sm:h-[28rem] sm:w-[28rem]" />
-          <h1 className="relative text-4xl font-extrabold tracking-tight text-white sm:text-6xl">Về chúng tôi</h1>
+        <div className="relative mx-auto aspect-[4/3] max-w-7xl overflow-hidden rounded-3xl bg-stone-100 sm:aspect-[16/9]">
+          <Image
+            src="/gioi-thieu/tap-the.webp"
+            alt="Tập thể Huyên Thọ trước cửa hàng"
+            fill
+            priority
+            sizes="(min-width: 1280px) 1280px, 100vw"
+            className="object-cover object-[center_60%]"
+          />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-6 pb-5 pt-16 sm:px-10 sm:pb-8">
+            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">Về chúng tôi</h1>
+          </div>
         </div>
       </section>
 
@@ -37,12 +46,9 @@ export default function GioiThieuPage() {
             ))}
           </div>
         </div>
-        <div className="flex min-h-72 items-end overflow-hidden rounded-3xl bg-gradient-to-t from-brand-500 to-brand-100 p-6">
-          <div className="text-white">
-            <Image src="/logo-trang.png" alt="Huyên Thọ" width={1200} height={317} className="mb-2 h-10 w-auto" />
-            <p className="text-lg font-semibold">Chọn đúng thuốc, phun đúng lúc</p>
-            <p className="text-sm text-brand-50/90">Tiết kiệm chi phí cho bà con</p>
-          </div>
+        <div className="flex min-h-72 flex-col items-center justify-center gap-6 rounded-3xl bg-brand-50 p-8 text-center ring-1 ring-brand-100">
+          <Image src="/logo.png" alt="Huyên Thọ" width={1200} height={317} className="h-auto w-64 max-w-full sm:w-80" />
+          <p className="text-xl font-bold tracking-tight text-brand-700 sm:text-2xl">Gửi Niềm Tin - Trao Chất Lượng</p>
         </div>
       </section>
 
