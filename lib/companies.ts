@@ -4,7 +4,7 @@ import { slugify } from "./slug";
 export type Company = { name: string; slug: string; count: number; logo: string | null };
 
 /**
- * Logo công ty (lấy từ thư mục "Logo CTY" của anh Smith): file ở public/logos/<slug>.png,
+ * Logo công ty (lấy từ thư mục "Logo CTY" của anh Smith hoặc web chính thức của hãng): file ở public/logos/<slug>.png,
  * slug là tên "Thương hiệu" trong Notion bỏ dấu. Thêm công ty mới: chép file rồi thêm 1 dòng.
  */
 const LOGOS: Record<string, string> = {
@@ -22,6 +22,15 @@ const LOGOS: Record<string, string> = {
   "loc-troi": "/logos/loc-troi.png",
   "sumitomo-chemical": "/logos/sumitomo-chemical.png",
   "tan-hung": "/logos/tan-hung.png",
+  "au-my": "/logos/au-my.png",
+  basf: "/logos/basf.svg",
+  fmc: "/logos/fmc.svg",
+  "hoa-nong-thuy-sy": "/logos/hoa-nong-thuy-sy.png",
+  "sai-gon-spc": "/logos/sai-gon-spc.png",
+  symbio: "/logos/symbio.png",
+  syngenta: "/logos/syngenta.svg",
+  "tan-thanh": "/logos/tan-thanh.png",
+  "tri-viet": "/logos/tri-viet.png",
 };
 
 export function companiesFrom(products: Product[]): Company[] {
