@@ -44,21 +44,23 @@ function match(rules: Rule[], text: string, ai: string): string[] {
 
 // ---------- Nhóm chính khi Notion chưa phân loại ----------
 const AI_HERBICIDE =
-  /glyphosate|glufosinate|paraquat|diquat|pretilachlor|butachlor|pendimethalin|oxadiazon|bispyribac|cyhalofop|fenoxaprop|penoxsulam|quinclorac|propanil|bensulfuron|pyrazosulfuron|metsulfuron|2,4[- ]?d|mcpa|florpyrauxifen|atrazine|ametryn|mesotrione|nicosulfuron|haloxyfop|clethodim|quizalofop|oxyfluorfen|indaziflam|triafamone|fluroxypyr/;
+  /glyphosate|glufosinate|paraquat|diquat|pretilachlor|butachlor|pendimethalin|oxadiazon|bispyribac|cyhalofop|fenoxaprop|penoxsulam|quinclorac|propanil|bensulfuron|pyrazosulfuron|metsulfuron|2,4[- ]?d|mcpa|florpyrauxifen|atrazine|ametryn|mesotrione|nicosulfuron|haloxyfop|clethodim|quizalofop|oxyfluorfen|indaziflam|triafamone|fluroxypyr|bentazone|bentazon/;
 const AI_MOLLUSCICIDE = /niclosamide|metaldehyde|saponin|clodinafop/;
 const AI_INSECTICIDE =
-  /emamectin|abamectin|chlorantraniliprole|indoxacarb|fipronil|cartap|lufenuron|chlorfenapyr|spinetoram|spinosad|flubendiamide|cypermethrin|cyhalothrin|deltamethrin|profenofos|chlorpyrifos|pymetrozine|dinotefuran|imidacloprid|thiamethoxam|nitenpyram|buprofezin|clothianidin|acetamiprid|sulfoxaflor|pyridaben|hexythiazox|propargite|fenpyroximate|spirodiclofen|spirotetramat|fosthiazate|ethoprophos|cadusafos|diafenthiuron|matrine|rotenone|azadirachtin|beauveria|metarhizium|bacillus thuringiensis|fenobucarb|isoprocarb|quinalphos|dimethoate|thiosultap|bifenthrin|permethrin|etofenprox|novaluron|methoxyfenozide|tolfenpyrad|cyantraniliprole|flonicamid|afidopyropen|pyriproxyfen|chlorfluazuron|teflubenzuron|petroleum|dau khoang|mineral oil/;
+  /emamectin|abamectin|chlorantraniliprole|indoxacarb|fipronil|cartap|lufenuron|chlorfenapyr|spinetoram|spinosad|flubendiamide|cypermethrin|cyhalothrin|deltamethrin|profenofos|chlorpyrifos|pymetrozine|dinotefuran|imidacloprid|thiamethoxam|nitenpyram|buprofezin|clothianidin|acetamiprid|sulfoxaflor|pyridaben|hexythiazox|propargite|fenpyroximate|spirodiclofen|spirotetramat|fosthiazate|ethoprophos|cadusafos|diafenthiuron|matrine|rotenone|azadirachtin|beauveria|metarhizium|bacillus thuringiensis|fenobucarb|isoprocarb|quinalphos|dimethoate|thiosultap|bifenthrin|permethrin|etofenprox|novaluron|methoxyfenozide|tolfenpyrad|cyantraniliprole|flonicamid|afidopyropen|pyriproxyfen|chlorfluazuron|teflubenzuron|petroleum|dau khoang|mineral oil|isocycloseram|triflumezopyrim|phoxim|fenvalerate|cartap/;
 const AI_FUNGICIDE =
-  /tricyclazole|isoprothiolane|fenoxanil|kasugamycin|hexaconazole|validamycin|thifluzamide|pencycuron|difenoconazole|propiconazole|tebuconazole|azoxystrobin|trifloxystrobin|pyraclostrobin|picoxystrobin|kresoxim|mancozeb|propineb|metiram|zineb|chlorothalonil|carbendazim|thiophanate|metalaxyl|fosetyl|dimethomorph|cymoxanil|mandipropamid|phosphorous|phosphonate|copper|dong oxychloride|cuprous|bismerthiazol|oxolinic|streptomycin|bronopol|thiodiazole|ningnanmycin|sulfur|luu huynh|iprodione|fludioxonil|prochloraz|epoxiconazole|flutriafol|tetraconazole|cyproconazole|fluopyram|fluxapyroxad|boscalid|chitosan|trichoderma|oxine|ethaboxam|fluazinam|famoxadone|zinc thiazole|polyoxin|eugenol|gentamicin|oxytetracycline/;
+  /tricyclazole|isoprothiolane|fenoxanil|kasugamycin|hexaconazole|validamycin|thifluzamide|pencycuron|difenoconazole|propiconazole|tebuconazole|azoxystrobin|trifloxystrobin|pyraclostrobin|picoxystrobin|kresoxim|mancozeb|propineb|metiram|zineb|chlorothalonil|carbendazim|thiophanate|metalaxyl|fosetyl|dimethomorph|cymoxanil|mandipropamid|phosphorous|phosphonate|copper|dong oxychloride|cuprous|bismerthiazol|oxolinic|streptomycin|bronopol|thiodiazole|ningnanmycin|sulfur|luu huynh|iprodione|fludioxonil|prochloraz|epoxiconazole|flutriafol|tetraconazole|cyproconazole|fluopyram|fluxapyroxad|boscalid|chitosan|trichoderma|oxine|ethaboxam|fluazinam|famoxadone|zinc thiazole|polyoxin|eugenol|gentamicin|oxytetracycline|ziram|thiram/;
 const AI_RODENTICIDE = /brodifacoum|bromadiolone|coumatetralyl|flocoumafen|zinc phosphide|warfarin/;
 
 function guessGroup(text: string, ai: string): string | null {
   if (AI_RODENTICIDE.test(ai) || /\bchuot\b/.test(text)) return "Thuốc diệt chuột";
   if (AI_MOLLUSCICIDE.test(ai) || /\boc buou|tru oc|diet oc\b/.test(text)) return "Thuốc Trừ Ốc";
+  if (/phan huy|lua lon|ra rom|chaetomium|actinomyces|saccharomyces/.test(ai + " " + text)) return "Phân Bón";
+  if (/trisiloxane|bam dinh|chat trai|chat ho tro/.test(ai + " " + text)) return "Chất Hỗ Trợ";
   if (AI_HERBICIDE.test(ai)) return "Thuốc Trừ Cỏ";
   if (AI_FUNGICIDE.test(ai) && !AI_INSECTICIDE.test(ai)) return "Thuốc Trừ Bệnh";
-  if (AI_INSECTICIDE.test(ai)) return "Thuốc Trừ Sâu";
-  if (/vi sinh|phan huy|lua lon|ra rom|bacillus|actinomyces|chaetomium|saccharomyces|humic|fulvic|amino|kali|lan |dam |n:|p2o5|k2o|trung vi luong|bo |canxi|silic|magie|kem|phan bon/.test(ai + " " + text))
+  if (AI_INSECTICIDE.test(ai) || /\b(ledan|padan)\b/.test(text)) return "Thuốc Trừ Sâu";
+  if (/vi sinh|phan huy|lua lon|ra rom|bacillus|actinomyces|chaetomium|saccharomyces|humic|fulvic|amino|kali|lan |dam |n:|p2o5|k2o|trung vi luong|bo |canxi|silic|magie|kem|phan bon|brassinolide|polyphenol|kich thich/.test(ai + " " + text))
     return "Phân Bón";
   return null;
 }
@@ -86,12 +88,12 @@ const INSECT_RULES: Rule[] = [
   {
     name: "Rầy, rệp, bọ trĩ",
     text: /ray|rep|bo tri|bu lach|bo phan|ruoi trang/,
-    ai: /pymetrozine|dinotefuran|imidacloprid|thiamethoxam|nitenpyram|buprofezin|clothianidin|acetamiprid|sulfoxaflor|flonicamid|afidopyropen|spirotetramat|isoprocarb|fenobucarb/,
+    ai: /triflumezopyrim|pymetrozine|dinotefuran|imidacloprid|thiamethoxam|nitenpyram|buprofezin|clothianidin|acetamiprid|sulfoxaflor|flonicamid|afidopyropen|spirotetramat|isoprocarb|fenobucarb/,
   },
   {
     name: "Sâu cuốn lá, đục thân",
     text: /sau cuon la|sau duc|duc than|duc trai|duc buong|sau keo|sau to|sau an la|sau xanh|sau khoang|sau rom|sau ve bua|sau hai|sau non|sau mieng nhai|cac loai sau/,
-    ai: /emamectin|chlorantraniliprole|indoxacarb|cartap|thiosultap|lufenuron|chlorfenapyr|spinetoram|spinosad|flubendiamide|cyantraniliprole|methoxyfenozide|novaluron|chlorfluazuron|teflubenzuron|bacillus thuringiensis/,
+    ai: /emamectin|abamectin|cypermethrin|cyhalothrin|deltamethrin|fenvalerate|profenofos|chlorpyrifos|fipronil|phoxim|metaflumizone|chlorantraniliprole|indoxacarb|cartap|thiosultap|lufenuron|chlorfenapyr|spinetoram|spinosad|flubendiamide|cyantraniliprole|methoxyfenozide|novaluron|chlorfluazuron|teflubenzuron|bacillus thuringiensis/,
   },
   {
     name: "Nhện đỏ, nhện gié",
@@ -104,22 +106,22 @@ const INSECT_RULES: Rule[] = [
   },
   {
     name: "Tuyến trùng, mối, côn trùng trong đất",
-    text: /tuyen trung|\bmoi\b|rep sap goc|bo hung|de dui|kien|con trung trong dat|sau dat/,
+    text: /tuyen trung|con moi|moi hai|rep sap goc|bo hung|de dui|kien lua|kien hai|con kien|con trung trong dat|sau dat/,
     ai: /fosthiazate|ethoprophos|cadusafos|fluopyram/,
   },
 ];
 
 // ---------- Bệnh ----------
 const DISEASE_RULES: Rule[] = [
-  { name: "Đạo ôn", text: /dao on|chay la lua|thoi co bong|cay co bong/, ai: /tricyclazole|isoprothiolane|fenoxanil/ },
-  { name: "Khô vằn", text: /kho van|lo co re|nam hong/, ai: /validamycin|thifluzamide|pencycuron/ },
-  { name: "Lem lép hạt, vàng lá", text: /lem lep|lep hat|vang la|thoi be|dom vong|than thu hat/ },
+  { name: "Đạo ôn", text: /dao on|chay la lua|thoi co bong|cay co bong/, ai: /tricyclazole|isoprothiolane|fenoxanil|kasugamycin|trifloxystrobin/ },
+  { name: "Khô vằn", text: /kho van|lo co re|nam hong/, ai: /validamycin|thifluzamide|pencycuron|hexaconazole|tebuconazole/ },
+  { name: "Lem lép hạt, vàng lá", text: /lem lep|lep hat|vang la|thoi be|dom vong|than thu hat/, ai: /propiconazole|difenoconazole|tebuconazole|azoxystrobin/ },
   {
     name: "Bạc lá, vi khuẩn",
     text: /bac la|vi khuan|\bkhuan\b|thoi nhun|dom soc|loet|chay bia la|heo xanh/,
     ai: /bismerthiazol|oxolinic|streptomycin|bronopol|thiodiazole|zinc thiazole|gentamicin|oxytetracycline|ningnanmycin/,
   },
-  { name: "Thán thư, đốm lá", text: /than thu|dom la|dom den|chet nhanh|ghe|seo|dom nau|dom mat cua|chay la/ },
+  { name: "Thán thư, đốm lá", text: /than thu|dom la|dom den|chet nhanh|ghe|seo|dom nau|dom mat cua|chay la/, ai: /mancozeb|propineb|metiram|chlorothalonil|pyraclostrobin|azoxystrobin|difenoconazole|ziram|thiram|carbendazim|thiophanate|prochloraz/ },
   {
     name: "Thối rễ, xì mủ, sương mai",
     text: /thoi re|xi mu|nut than|phytophthora|suong mai|moc suong|chet nhanh|thoi trai|heo ru|chet cay con|loet soc mieng cao|thoi goc|vang la thoi re/,
