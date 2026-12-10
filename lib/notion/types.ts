@@ -6,6 +6,10 @@ export type Product = {
   usage: string;
   productType: string | null;
   detailTypes: string[];
+  /** Nhóm nhỏ (tab con): đối tượng gây hại, bệnh, dạng thuốc, công dụng phân bón. */
+  subTypes: string[];
+  /** Phân bón: cây trồng phù hợp. */
+  cropTypes: string[];
   crops: string[];
   usageStages: string[];
   distributor: string | null;

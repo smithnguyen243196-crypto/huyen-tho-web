@@ -15,6 +15,8 @@ import {
 } from "./mappers";
 import type { Product, GrowthStage, ProcessItem, CompanyProcess } from "./types";
 import { stampedImages } from "@/lib/stamped";
+import { HIDDEN_PRODUCT_IDS } from "@/lib/hidden";
+import { classify } from "@/lib/subcategories";
 
 const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
 
@@ -65,7 +67,7 @@ function mapProduct(page: PageObjectResponse): Product {
   const brand = getSelect(p, "Thương hiệu");
   const kiotCode = (getRichText(p, "Mã KiotViet") || getSelect(p, "Mã KiotViet") || "").trim() || null;
   const stamped = stampedImages(kiotCode);
-  return {
+  const product: Product = {
     id: page.id,
     name: cleanName(getRichText(p, "Tên thương phẩm và dạng thuốc") || getTitle(p, "Tên"), brand),
     price: getNumber(p, "Giá sản phẩm"),
@@ -74,6 +76,8 @@ function mapProduct(page: PageObjectResponse): Product {
     usage: getRichText(p, "Phạm vi và phương pháp sử dụng"),
     productType: productCategory(p),
     detailTypes: getMultiSelect(p, "Phân Loại"),
+    subTypes: [],
+    cropTypes: [],
     crops: [],
     usageStages: [],
     distributor: brand,
@@ -91,6 +95,8 @@ function mapProduct(page: PageObjectResponse): Product {
     origin: getRichText(p, "Nước sản xuất"),
     regNo: getRichText(p, "Số đăng ký"),
   };
+  const c = classify(product);
+  return { ...product, productType: c.group, subTypes: c.subTypes, cropTypes: c.cropTypes };
 }
 
 function mapGrowthStage(page: PageObjectResponse): GrowthStage {
@@ -190,11 +196,11 @@ export const getPublicProducts = cache(
     async (): Promise<Product[]> => {
       const all = await getAllProducts();
       return all
-        .filter((p) => p.stamped && p.name)
+        .filter((p) => p.stamped && p.name && !HIDDEN_PRODUCT_IDS.has(p.id))
         .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"))
         .map(toPublicCard);
     },
-    ["public-products-v1"],
+    ["public-products-v3"],
     { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS] }
   )
 );
@@ -207,12 +213,12 @@ export const getPublicProduct = cache(async (id: string): Promise<Product | null
         const page = await notion.pages.retrieve({ page_id: id });
         if (!isFullPage(page) || page.in_trash || page.archived) return null;
         const product = mapProduct(page);
-        return product.stamped ? { ...product, price: null } : null;
+        return product.stamped && !HIDDEN_PRODUCT_IDS.has(product.id) ? { ...product, price: null } : null;
       } catch {
         return null;
       }
     },
-    ["public-product-v1", id],
+    ["public-product-v3", id],
     { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS, productTag(id)] }
   )();
 });

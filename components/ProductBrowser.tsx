@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { Product } from "@/lib/notion/types";
 import { categoryIcon, categoryLabel, categoryOf, sortCategories } from "@/lib/categories";
 import ProductCard from "./ProductCard";
+import { CROP_ORDER, SUBTYPE_ORDER } from "@/lib/subcategories";
 
 const NO_COMPANY = "Công ty khác";
 type GroupBy = "company" | "type" | "none";
@@ -35,7 +36,31 @@ export default function ProductBrowser({
   const [query, setQuery] = useState(initialQuery);
   const [crop, setCrop] = useState("");
   const [productType, setProductType] = useState(initialCategory);
+  const [subType, setSubType] = useState("");
+  const [cropType, setCropType] = useState("");
   const [company, setCompany] = useState("");
+
+  function pickType(t: string) {
+    setProductType(t);
+    setSubType("");
+    setCropType("");
+  }
+
+  // Tab con của nhóm đang chọn (chỉ hiện tab có sản phẩm), kèm số lượng.
+  const inType = useMemo(
+    () => (productType ? products.filter((p) => categoryOf(p.productType) === productType) : []),
+    [products, productType]
+  );
+  const subTabs = useMemo(() => {
+    const order = SUBTYPE_ORDER[productType] ?? [];
+    return order
+      .map((name) => ({ name, count: inType.filter((p) => p.subTypes.includes(name) && (!cropType || p.cropTypes.includes(cropType))).length }))
+      .filter((t) => t.count > 0);
+  }, [inType, productType, cropType]);
+  const cropTabs = useMemo(() => {
+    if (productType !== "Phân Bón") return [];
+    return CROP_ORDER.map((name) => ({ name, count: inType.filter((p) => p.cropTypes.includes(name)).length })).filter((t) => t.count > 0);
+  }, [inType, productType]);
   const [groupBy, setGroupBy] = useState<GroupBy>(defaultGroup);
 
   const crops = useMemo(() => unique(products.flatMap((p) => p.crops)), [products]);
@@ -50,6 +75,8 @@ export default function ProductBrowser({
     return products.filter((product) => {
       if (crop && !product.crops.includes(crop)) return false;
       if (productType && categoryOf(product.productType) !== productType) return false;
+      if (subType && !product.subTypes.includes(subType)) return false;
+      if (cropType && !product.cropTypes.includes(cropType)) return false;
       if (company && (product.distributor ?? NO_COMPANY) !== company) return false;
       if (!q) return true;
       const haystack = normalize(
@@ -57,7 +84,7 @@ export default function ProductBrowser({
       );
       return haystack.includes(q);
     });
-  }, [products, query, crop, productType, company]);
+  }, [products, query, crop, productType, subType, cropType, company]);
 
   const groups = useMemo(() => {
     if (groupBy === "none") return [{ name: "", items: filtered }];
@@ -86,7 +113,7 @@ export default function ProductBrowser({
             <button
               key={t || "all"}
               type="button"
-              onClick={() => setProductType(t)}
+              onClick={() => pickType(t)}
               className={`flex w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl p-2.5 sm:w-24 sm:gap-2 sm:p-3 text-center text-xs font-medium transition ${
                 active ? "bg-brand-600 text-white shadow-lg shadow-brand-900/10" : "bg-white text-stone-700 ring-1 ring-stone-200 hover:ring-brand-300"
               }`}
@@ -99,6 +126,23 @@ export default function ProductBrowser({
           );
         })}
       </div>
+
+      {/* Tab con của nhóm đang chọn */}
+      {(cropTabs.length > 0 || subTabs.length > 1) && (
+        <div className="mb-6 space-y-3 rounded-2xl bg-white p-3 ring-1 ring-stone-200/70 sm:p-4">
+          {cropTabs.length > 0 && (
+            <SubTabs label="Cây trồng" tabs={cropTabs} value={cropType} onChange={(v) => { setCropType(v); setSubType(""); }} />
+          )}
+          {subTabs.length > 1 && (
+            <SubTabs
+              label={productType === "Phân Bón" ? "Công dụng" : productType === "Thuốc Trừ Bệnh" ? "Theo bệnh" : productType === "Thuốc Trừ Sâu" ? "Theo đối tượng" : "Phân loại"}
+              tabs={subTabs}
+              value={subType}
+              onChange={setSubType}
+            />
+          )}
+        </div>
+      )}
 
       {/* Bộ lọc */}
       <div className="mb-8 sm:sticky sm:top-[65px] sm:z-30 sm:rounded-2xl sm:border sm:border-stone-200/70 sm:bg-[#f6f5f1]/90 sm:px-4 sm:py-3 sm:backdrop-blur">
@@ -159,6 +203,38 @@ export default function ProductBrowser({
               ))}
             </div>
           </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SubTabs({
+  label,
+  tabs,
+  value,
+  onChange,
+}: {
+  label: string;
+  tabs: { name: string; count: number }[];
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const chip = (active: boolean) =>
+    `shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
+      active ? "bg-brand-600 text-white" : "bg-stone-100 text-stone-700 hover:bg-brand-50 hover:text-brand-700"
+    }`;
+  return (
+    <div className="flex items-center gap-2">
+      <span className="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-stone-400 sm:w-24">{label}</span>
+      <div className="no-scrollbar flex gap-2 overflow-x-auto sm:flex-wrap">
+        <button type="button" onClick={() => onChange("")} className={chip(!value)}>
+          Tất cả
+        </button>
+        {tabs.map((t) => (
+          <button key={t.name} type="button" onClick={() => onChange(t.name)} className={chip(value === t.name)}>
+            {t.name} <span className="opacity-60">{t.count}</span>
+          </button>
         ))}
       </div>
     </div>

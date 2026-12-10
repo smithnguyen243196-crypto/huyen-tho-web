@@ -27,7 +27,7 @@ export const CATEGORY_ICONS: Record<string, string> = {
   "Chất Hỗ Trợ": "💧",
 };
 
-export const OTHER_CATEGORY = "Khác";
+export const OTHER_CATEGORY = "Sản phẩm khác";
 
 export function categoryOf(productType: string | null): string {
   return productType ?? OTHER_CATEGORY;
