@@ -40,7 +40,8 @@ export default function GioiThieuPage() {
         <div className="flex min-h-72 items-end overflow-hidden rounded-3xl bg-gradient-to-t from-brand-500 to-brand-100 p-6">
           <div className="text-white">
             <Image src="/logo-trang.png" alt="Huyên Thọ" width={1200} height={317} className="mb-2 h-10 w-auto" />
-            <p className="text-sm text-brand-50/90">Ảnh đội ngũ / cửa hàng sẽ đặt ở đây</p>
+            <p className="text-lg font-semibold">Chọn đúng thuốc, phun đúng lúc</p>
+            <p className="text-sm text-brand-50/90">Tiết kiệm chi phí cho bà con</p>
           </div>
         </div>
       </section>
