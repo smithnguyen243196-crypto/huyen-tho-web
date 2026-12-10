@@ -2,7 +2,7 @@
 export const ABOUT = {
   companyName: "VẬT TƯ NÔNG NGHIỆP HUYÊN THỌ",
   intro: [
-    "Huyên Thọ được hình thành từ năm 2026, chuyên phân phối thuốc bảo vệ thực vật và phân bón của nhiều công ty uy tín đến tận tay bà con nông dân và các đại lý.",
+    "Huyên Thọ được hình thành từ năm 1996. Gần 30 năm qua, Huyên Thọ chuyên phân phối thuốc bảo vệ thực vật và phân bón của nhiều công ty uy tín đến tận tay bà con nông dân và các đại lý.",
     "Làm nông, chọn sai thuốc hay phun sai lúc là mất tiền mà cây vẫn bệnh. Vì vậy Huyên Thọ không chỉ bán thuốc, mà còn giúp bà con chọn đúng thuốc, phun đúng thời điểm, để mỗi lần phun đều có hiệu quả và tiết kiệm chi phí.",
     "Bà con cần hỏi về sâu bệnh, liều lượng hay cách phối thuốc, cứ nhắn Zalo cho Huyên Thọ để được tư vấn miễn phí.",
   ],
@@ -21,7 +21,7 @@ export const ABOUT = {
     },
   ],
   timeline: [
-    { year: "2026", title: "Hình thành Huyên Thọ", text: "Bắt đầu phân phối thuốc bảo vệ thực vật và phân bón đến bà con và đại lý." },
+    { year: "1996", title: "Hình thành Huyên Thọ", text: "Bắt đầu phân phối thuốc bảo vệ thực vật và phân bón đến bà con và đại lý." },
     { year: "2026", title: "Ra mắt website tra cứu", text: "Bà con tra cứu sản phẩm theo công dụng, theo bệnh và được tư vấn qua Zalo." },
   ],
   commitment:
