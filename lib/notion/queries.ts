@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { collectPaginatedAPI } from "@notionhq/client";
 import type { BlockObjectResponse, PageObjectResponse, QueryDataSourceParameters } from "@notionhq/client";
 import { notion, DATA_SOURCE_IDS } from "./client";
@@ -134,34 +135,86 @@ function mapCompanyProcess(page: PageObjectResponse): CompanyProcess {
   };
 }
 
-/** Dữ liệu thô cho trang quản trị (mọi sản phẩm, kể cả chưa có ảnh). */
-export const getAdminRows = cache(async () => {
-  const pages = await queryAll(DATA_SOURCE_IDS.sanPham);
-  return pages.map((page) => {
-    const p = page.properties;
-    const brand = getSelect(p, "Thương hiệu");
-    return {
-      id: page.id,
-      name: getTitle(p, "Tên") || getRichText(p, "Tên thương phẩm và dạng thuốc"),
-      brand: brand ?? "",
-      code: getSelect(p, "Mã CODE") ?? "",
-      image: getFiles(p, "Hình ảnh")[0] ?? null,
-      status: getSelect(p, "Trạng Thái Xử lý") ?? "",
-    };
-  });
-});
+/**
+ * Bộ nhớ đệm dữ liệu Notion (dùng chung cho mọi trang, mọi người xem):
+ * chỉ đọc lại Notion tối đa mỗi CACHE_SECONDS giây; lưu ở trang quản trị thì làm mới ngay (updateTag).
+ */
+export const CACHE_SECONDS = 600;
+export const TAG_PRODUCTS = "products";
+export const productTag = (id: string) => `product:${id}`;
 
+/** Dữ liệu thô cho trang quản trị (mọi sản phẩm, kể cả chưa có ảnh). */
+export const getAdminRows = cache(
+  unstable_cache(
+    async () => {
+      const pages = await queryAll(DATA_SOURCE_IDS.sanPham);
+      return pages.map((page) => {
+        const p = page.properties;
+        const brand = getSelect(p, "Thương hiệu");
+        return {
+          id: page.id,
+          name: getTitle(p, "Tên") || getRichText(p, "Tên thương phẩm và dạng thuốc"),
+          brand: brand ?? "",
+          code: getSelect(p, "Mã CODE") ?? "",
+          image: getFiles(p, "Hình ảnh")[0] ?? null,
+          status: getSelect(p, "Trạng Thái Xử lý") ?? "",
+        };
+      });
+    },
+    ["admin-rows-v1"],
+    { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS] }
+  )
+);
+
+/** Mọi sản phẩm, đủ trường (kể cả giá): chỉ dùng cho khu nội bộ, không lưu đệm vì dữ liệu lớn. */
 export const getAllProducts = cache(async (): Promise<Product[]> => {
   const pages = await queryAll(DATA_SOURCE_IDS.sanPham);
   return pages.map(mapProduct);
 });
 
+/** Thu gọn sản phẩm cho thẻ/danh sách công khai: bỏ giá và các đoạn chữ dài. */
+function toPublicCard(p: Product): Product {
+  return {
+    ...p,
+    price: null,
+    usage: p.usage.slice(0, 200),
+    shortDesc: p.shortDesc.slice(0, 200),
+    strengths: "",
+    techNotes: "",
+  };
+}
+
 /** Sản phẩm hiện trên web công khai: chỉ những sản phẩm đã có ảnh đóng logo tròn Huyên Thọ, xếp theo Mã CODE rồi tên. */
-export const getPublicProducts = cache(async (): Promise<Product[]> => {
-  const all = await getAllProducts();
-  return all
-    .filter((p) => p.stamped && p.name)
-    .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"));
+export const getPublicProducts = cache(
+  unstable_cache(
+    async (): Promise<Product[]> => {
+      const all = await getAllProducts();
+      return all
+        .filter((p) => p.stamped && p.name)
+        .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"))
+        .map(toPublicCard);
+    },
+    ["public-products-v1"],
+    { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS] }
+  )
+);
+
+/** Một sản phẩm công khai, đủ trường, đọc riêng trang đó (1 lần gọi Notion) và lưu đệm. */
+export const getPublicProduct = cache(async (id: string): Promise<Product | null> => {
+  return unstable_cache(
+    async () => {
+      try {
+        const page = await notion.pages.retrieve({ page_id: id });
+        if (!isFullPage(page) || page.in_trash || page.archived) return null;
+        const product = mapProduct(page);
+        return product.stamped ? { ...product, price: null } : null;
+      } catch {
+        return null;
+      }
+    },
+    ["public-product-v1", id],
+    { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS, productTag(id)] }
+  )();
 });
 
 export const getProductMap = cache(async (): Promise<Map<string, Product>> => {
@@ -198,7 +251,7 @@ export const getCompanyProcesses = cache(async (): Promise<CompanyProcess[]> => 
 });
 
 /** Nội dung trang Notion của sản phẩm (phần thân trang): công dụng, thông tin kỹ thuật, khuyến cáo... */
-export const getPageBlocks = cache(async (pageId: string): Promise<BlockObjectResponse[]> => {
+async function fetchPageBlocks(pageId: string): Promise<BlockObjectResponse[]> {
   const blocks = await collectPaginatedAPI(notion.blocks.children.list, {
     block_id: pageId,
     page_size: 100,
@@ -212,4 +265,12 @@ export const getPageBlocks = cache(async (pageId: string): Promise<BlockObjectRe
       return Object.assign(b, { children: kids.filter((k): k is BlockObjectResponse => "type" in k) });
     })
   );
-});
+}
+
+/** Nội dung trang Notion của sản phẩm, lưu đệm (ảnh Notion hết hạn sau 1 giờ nên giữ dưới mức đó). */
+export const getPageBlocks = cache(async (pageId: string): Promise<BlockObjectResponse[]> =>
+  unstable_cache(() => fetchPageBlocks(pageId), ["page-blocks-v1", pageId], {
+    revalidate: CACHE_SECONDS,
+    tags: [TAG_PRODUCTS, productTag(pageId)],
+  })()
+);

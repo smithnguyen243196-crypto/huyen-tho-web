@@ -6,7 +6,7 @@ import { notion, DATA_SOURCE_IDS } from "@/lib/notion/client";
 import { getRichText, getSelect, getMultiSelect, getTitle } from "@/lib/notion/mappers";
 import { CATEGORY_FIELD, SELECT_FIELDS, TEXT_FIELDS, imagesOf } from "@/lib/admin";
 import { ImageUploader, ProductForm } from "@/components/admin/EditForm";
-import { changeImage } from "../actions";
+import { changeImage, refreshProduct } from "../actions";
 
 export const metadata: Metadata = { title: "Sửa sản phẩm", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -31,6 +31,12 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         <Link href="/noi-bo/quan-tri" className="text-stone-500 hover:text-brand-700">← Danh sách sản phẩm</Link>
         <Link href={`/san-pham/${id}`} target="_blank" className="text-brand-700 hover:underline">Xem trên web ↗</Link>
         <a href={notionUrl} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline">Sửa nội dung chi tiết trong Notion ↗</a>
+        <form action={refreshProduct}>
+          <input type="hidden" name="id" value={id} />
+          <button className="text-brand-700 hover:underline" title="Web tự cập nhật sau 10 phút; bấm để cập nhật ngay sau khi sửa trong Notion">
+            ↻ Cập nhật web ngay
+          </button>
+        </form>
       </nav>
       <h1 className="mb-6 text-2xl font-bold text-stone-900">{getTitle(p, "Tên")}</h1>
 
@@ -62,7 +68,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         <h2 className="mb-1 font-bold text-stone-900">Thông tin sản phẩm</h2>
         <p className="mb-4 text-sm text-stone-500">
           Các ô này hiện ở phần &quot;Thông tin theo nhãn&quot; và &quot;Liều dùng&quot; trên web. Phần bài viết chi tiết (Hiệu quả thực tế,
-          Khuyến cáo kỹ thuật…) sửa trong Notion bằng liên kết ở trên.
+          Khuyến cáo kỹ thuật…) sửa trong Notion bằng liên kết ở trên, xong bấm &quot;Cập nhật web ngay&quot;.
         </p>
         <ProductForm
           id={id}

@@ -5,7 +5,7 @@ import { getPublicProducts } from "@/lib/notion/queries";
 import { companiesFrom, initials } from "@/lib/companies";
 import PageHero from "@/components/PageHero";
 
-export const revalidate = 300;
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Công ty",

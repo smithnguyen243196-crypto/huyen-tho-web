@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cropLabelFromSlug, CROPS } from "@/lib/crops";
-import { getGrowthStages, getProcessItemMap, getProductMap } from "@/lib/notion/queries";
+import { getGrowthStages, getProcessItemMap, getPublicProducts } from "@/lib/notion/queries";
 
-export const revalidate = 300;
+export const revalidate = 600;
 
 export function generateStaticParams() {
   return Object.keys(CROPS).map((cayTrong) => ({ cayTrong }));
@@ -31,7 +31,7 @@ export default async function QuyTrinhCayTrongPage({
   const [stages, processItemMap, productMap] = await Promise.all([
     getGrowthStages(cropLabel),
     getProcessItemMap(),
-    getProductMap(),
+    getPublicProducts().then((ps) => new Map(ps.map((p) => [p.id, p]))),
   ]);
 
   return (

@@ -7,7 +7,11 @@ import { companiesFrom, initials } from "@/lib/companies";
 import ProductBrowser from "@/components/ProductBrowser";
 import { toCard } from "@/lib/card";
 
-export const revalidate = 300;
+export const revalidate = 600;
+// Không tạo sẵn lúc build; trang tạo ở lần xem đầu rồi lưu lại (làm mới sau 10 phút hoặc khi lưu ở trang quản trị).
+export async function generateStaticParams() {
+  return [];
+}
 
 type Params = { params: Promise<{ slug: string }> };
 

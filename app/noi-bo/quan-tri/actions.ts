@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import type { PageObjectResponse, UpdatePageParameters } from "@notionhq/client";
 import { notion } from "@/lib/notion/client";
+import { TAG_PRODUCTS, productTag } from "@/lib/notion/queries";
 import {
   CATEGORY_FIELD,
   IMAGE_FIELD,
@@ -17,7 +18,10 @@ export type ActionState = { ok: boolean; message: string } | null;
 
 type Props = NonNullable<UpdatePageParameters["properties"]>;
 
+/** Sau khi lưu: xoá bộ nhớ đệm của sản phẩm này và danh sách, để web hiện ngay nội dung mới. */
 function refresh(id: string) {
+  updateTag(productTag(id));
+  updateTag(TAG_PRODUCTS);
   revalidatePath(`/san-pham/${id}`);
   revalidatePath("/san-pham");
   revalidatePath("/cong-ty", "layout");
@@ -98,4 +102,10 @@ export async function changeImage(formData: FormData) {
   if (op === "first") files.unshift(picked);
   await notion.pages.update({ page_id: id, properties: { [IMAGE_FIELD]: { files } } });
   refresh(id);
+}
+
+/** Sau khi sửa bài viết trực tiếp trong Notion: bấm để web lấy lại nội dung mới ngay. */
+export async function refreshProduct(formData: FormData) {
+  await requireStaff();
+  refresh(String(formData.get("id")));
 }

@@ -1,20 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPageBlocks, getProductMap } from "@/lib/notion/queries";
+import { getPageBlocks, getPublicProduct } from "@/lib/notion/queries";
 import { productTypeColor } from "@/lib/format";
 import { ZaloLink } from "@/components/ZaloButton";
 import NotionContent from "@/components/NotionContent";
 import SafeImg from "@/components/SafeImg";
 import { TEL_URL, ZALO_PHONE_DISPLAY } from "@/lib/contact";
 
-export const revalidate = 300;
+export const revalidate = 600;
+// Không tạo sẵn lúc build; trang tạo ở lần xem đầu rồi lưu lại (làm mới sau 10 phút hoặc khi lưu ở trang quản trị).
+export async function generateStaticParams() {
+  return [];
+}
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
-  const product = (await getProductMap()).get(id);
+  const product = await getPublicProduct(id);
   if (!product) return {};
   return {
     title: product.name,
@@ -96,8 +100,8 @@ function InfoRow({ label, value }: { label: string; value: string | null }) {
 
 export default async function SanPhamDetailPage({ params }: Params) {
   const { id } = await params;
-  const product = (await getProductMap()).get(id);
-  if (!product || !product.stamped) notFound();
+  const product = await getPublicProduct(id);
+  if (!product) notFound();
 
   // Bỏ các dòng nháp còn ghi chú "[CẦN BỔ SUNG ...]" để khách không thấy.
   const blocks = (await getPageBlocks(id).catch(() => [])).filter((b) => {
@@ -119,9 +123,9 @@ export default async function SanPhamDetailPage({ params }: Params) {
         {/* Phần đầu */}
         <section className="mb-6 grid gap-6 rounded-3xl bg-white p-5 ring-1 ring-stone-200/70 sm:grid-cols-[240px_1fr] sm:p-8">
           <div>
-            <div className="flex h-56 items-center justify-center rounded-2xl bg-stone-50 sm:h-60">
+            <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-stone-100">
               {product.images[0] ? (
-                <SafeImg src={product.images[0]} alt={product.name} className="h-full w-full object-contain p-4" />
+                <SafeImg src={product.images[0]} alt={product.name} className="h-full w-full object-cover" />
               ) : (
                 <span className="text-5xl opacity-60">🧪</span>
               )}
@@ -129,8 +133,8 @@ export default async function SanPhamDetailPage({ params }: Params) {
             {product.images.length > 1 && (
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {product.images.slice(1, 4).map((src) => (
-                  <a key={src} href={src} target="_blank" rel="noopener" className="flex h-20 items-center justify-center rounded-xl bg-stone-50 ring-1 ring-stone-200/70 hover:ring-brand-500">
-                    <SafeImg src={src} alt={product.name} className="h-full w-full object-contain p-1" />
+                  <a key={src} href={src} target="_blank" rel="noopener" className="block aspect-square overflow-hidden rounded-xl bg-stone-100 ring-1 ring-stone-200/70 hover:ring-brand-500">
+                    <SafeImg src={src} alt={product.name} className="h-full w-full object-cover" />
                   </a>
                 ))}
               </div>

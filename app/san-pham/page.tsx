@@ -4,7 +4,7 @@ import ProductBrowser from "@/components/ProductBrowser";
 import { toCard } from "@/lib/card";
 import PageHero from "@/components/PageHero";
 
-export const revalidate = 300;
+export const revalidate = 600;
 
 export const metadata: Metadata = {
   title: "Sản phẩm",
