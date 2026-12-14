@@ -71,6 +71,30 @@ const SRC = {
     title: "Thông tư 28/2026/TT-BNNMT sửa đổi Danh mục thuốc BVTV được phép sử dụng (Thông tư 75/2025/TT-BNNMT)",
     url: "https://thuvienphapluat.vn/van-ban/linh-vuc-khac/thong-tu-28-2026-tt-bnnmt-sua-doi-thong-tu-75-2025-tt-bnnmt-713084.aspx",
   },
+  tnauSocViKhuan: {
+    title: "TNAU Agritech Portal – Bacterial leaf streak (Xanthomonas oryzae pv. oryzicola)",
+    url: "https://agritech.tnau.ac.in/expert_system/paddy/cpdisbls.html",
+  },
+  tnauDomNau: {
+    title: "TNAU Agritech Portal – Brown spot (Helminthosporium oryzae)",
+    url: "https://agritech.tnau.ac.in/expert_system/paddy/cpdisbrownspot.html",
+  },
+  tnauThoiBe: {
+    title: "TNAU Agritech Portal – Sheath rot (Sarocladium oryzae)",
+    url: "https://agritech.tnau.ac.in/expert_system/paddy/cpdissrsb.html",
+  },
+  tnauLuaVon: {
+    title: "TNAU Agritech Portal – Bakanae (Gibberella fujikuroi)",
+    url: "https://agritech.tnau.ac.in/expert_system/paddy/cpdisbakanae.html",
+  },
+  tnauThoiThan: {
+    title: "TNAU Agritech Portal – Stem rot (Sclerotium oryzae)",
+    url: "https://agritech.tnau.ac.in/expert_system/paddy/cpdisstemrot.html",
+  },
+  ucIpmThoiThan: {
+    title: "UC IPM (Đại học California) – Stem rot of rice",
+    url: "https://ipm.ucanr.edu/agriculture/rice/stem-rot-of-rice",
+  },
 } satisfies Record<string, Source>;
 
 const FUNGI = ["Thuốc Trừ Bệnh"];
@@ -113,21 +137,21 @@ export const RICE_DISEASES: RiceDisease[] = [
       { name: "Fenoxanil", note: "FRAC 16.2 – cùng hướng ức chế melanin như tricyclazole, lưu dẫn tốt, phòng đạo ôn lá và cổ bông." },
       { name: "Isoprothiolane", note: "FRAC 6 – lưu dẫn mạnh, vừa phòng vừa trị, có thêm tác dụng giúp lúa phục hồi." },
       { name: "Kasugamycin", note: "FRAC 24 – kháng sinh nông nghiệp, ức chế tổng hợp protein của nấm; còn trị được một số bệnh vi khuẩn." },
-      { name: "Azoxystrobin, Trifloxystrobin, Picoxystrobin", note: "FRAC 11 (nhóm strobilurin) – chặn hô hấp của nấm, phổ rộng; thường phối hợp với difenoconazole, propiconazole hoặc tebuconazole." },
+      { name: "Azoxystrobin, Trifloxystrobin", note: "FRAC 11 (nhóm strobilurin) – chặn hô hấp của nấm, phổ rộng; thường phối hợp với difenoconazole, propiconazole hoặc tebuconazole." },
     ],
     timing: [
       "Đạo ôn lá: phun khi thấy vết bệnh mới trên lá, nhất là khi thời tiết đang thuận lợi cho bệnh; ruộng bệnh nặng phun lại sau 5–7 ngày theo nhãn.",
-      "Đạo ôn cổ bông: phun phòng lần 1 khi lúa trổ lác đác (khoảng 3–5%), lần 2 khi lúa trổ đều; ruộng đã có đạo ôn lá thì càng phải phun phòng.",
+      "Đạo ôn cổ bông: phun phòng lần 1 khi lúa bắt đầu trổ lác đác, trước khi cổ bông thoát khỏi nách lá đòng; phun lần 2 sau trổ theo nhãn (Viện Lúa ĐBSCL khuyến cáo 2 lần, trước và sau trổ, cách nhau khoảng 14 ngày). Ruộng đã có đạo ôn lá thì càng phải phun phòng.",
     ],
     productGroups: FUNGI,
-    productAi: /tricyclazole|fenoxanil|isoprothiolane|kasugamycin|azoxystrobin|trifloxystrobin|picoxystrobin/,
+    productAi: /tricyclazole|fenoxanil|isoprothiolane|kasugamycin|azoxystrobin|trifloxystrobin/,
     productText: /dao on|chay la|co bong/,
     sources: [SRC.vienLua, SRC.corteva, SRC.baoDaoOn, SRC.danhMuc],
   },
   {
     slug: "kho-van",
     name: "Bệnh khô vằn",
-    aka: "đốm vằn, ung thư lúa",
+    aka: "đốm vằn",
     kind: "Nấm",
     emoji: "🐯",
     summary: "Vết vằn da hổ trên bẹ lá sát mặt nước, lan dần lên lá đòng làm lúa lép lửng; nặng ở ruộng rậm, thừa đạm.",
@@ -258,7 +282,7 @@ export const RICE_DISEASES: RiceDisease[] = [
       "Ruộng bệnh nặng phun nhắc lại sau 5–7 ngày theo nhãn; luân phiên hoạt chất.",
     ],
     productGroups: FUNGI,
-    productAi: /bismerthiazol|thiodiazole|zinc thiazole|oxolinic|kasugamycin|bronopol|ningnanmycin/,
+    productAi: /bismerthiazol|thiodiazole|oxolinic|kasugamycin|bronopol/,
     productText: /bac la|chay bia la|vi khuan/,
     sources: [SRC.vienLua, SRC.corteva, SRC.danhMuc],
   },
@@ -296,9 +320,9 @@ export const RICE_DISEASES: RiceDisease[] = [
     ],
     timing: ["Phun khi thấy sọc bệnh mới, nhất là sau mưa gió; nhắc lại sau 5–7 ngày nếu bệnh còn lan, theo nhãn."],
     productGroups: FUNGI,
-    productAi: /bismerthiazol|thiodiazole|zinc thiazole|oxolinic|kasugamycin|bronopol|ningnanmycin/,
+    productAi: /bismerthiazol|thiodiazole|oxolinic|kasugamycin/,
     productText: /soc vi khuan|dom soc|soc trong|vi khuan/,
-    sources: [SRC.corteva, SRC.vienLua, SRC.danhMuc],
+    sources: [SRC.tnauSocViKhuan, SRC.danhMuc],
   },
   {
     slug: "vang-la-chin-som",
@@ -313,7 +337,7 @@ export const RICE_DISEASES: RiceDisease[] = [
       { part: "Bệnh nặng", text: "Các vệt nối lại làm lá vàng úa rồi cháy khô từ chóp xuống; cả ruộng ngả màu vàng như lúa chín dù hạt còn xanh." },
     ],
     conditions: [
-      "Ẩm độ cao, mưa, sương nhiều; thời tiết mát, ruộng rậm, thiếu ánh sáng.",
+      "Ẩm độ cao, mưa, sương nhiều, lá ướt lâu; ruộng rậm, có bóng râm, thiếu ánh sáng.",
       "Bón thừa đạm, mất cân đối, thiếu kali.",
       "Giống nhiễm; ruộng vụ trước đã có bệnh.",
     ],
@@ -373,7 +397,7 @@ export const RICE_DISEASES: RiceDisease[] = [
     productGroups: FUNGI,
     productAi: /propiconazole|difenoconazole|hexaconazole|tebuconazole|iprodione|mancozeb/,
     productText: /dom nau|tiem lua/,
-    sources: [SRC.corteva, SRC.danhMuc],
+    sources: [SRC.tnauDomNau, SRC.danhMuc],
   },
   {
     slug: "thoi-be",
@@ -409,7 +433,7 @@ export const RICE_DISEASES: RiceDisease[] = [
     productGroups: FUNGI,
     productAi: /propiconazole|difenoconazole|hexaconazole|azoxystrobin|prochloraz/,
     productText: /thoi be/,
-    sources: [SRC.corteva, SRC.danhMuc],
+    sources: [SRC.tnauThoiBe, SRC.danhMuc],
   },
   {
     slug: "lua-von",
@@ -432,7 +456,7 @@ export const RICE_DISEASES: RiceDisease[] = [
     stages: "Thấy rõ từ giai đoạn mạ đến đẻ nhánh; có thể kéo dài tới trổ.",
     cultural: [
       "Dùng hạt giống xác nhận, không lấy giống từ ruộng có lúa von.",
-      "Xử lý hạt giống trước khi ngâm ủ (nước nóng 54°C, hay còn gọi \"3 sôi 2 lạnh\", trong khoảng 10 phút hoặc bằng thuốc xử lý giống).",
+      "Xử lý hạt giống trước khi ngâm ủ: ngâm nước nóng khoảng 54°C (pha \"3 sôi 2 lạnh\") theo hướng dẫn của cơ quan BVTV địa phương, hoặc dùng thuốc xử lý giống có đăng ký trên lúa.",
       "Nhổ bỏ cây bệnh sớm, mang ra khỏi ruộng tiêu hủy để không phát tán bào tử sang bông.",
     ],
     chemicalIntro:
@@ -447,7 +471,7 @@ export const RICE_DISEASES: RiceDisease[] = [
     productGroups: [...FUNGI, "Thuốc xử lý giống"],
     productAi: /prochloraz|fludioxonil/,
     productText: /lua von|xu ly giong|xu ly hat/,
-    sources: [SRC.corteva, SRC.danhMuc],
+    sources: [SRC.tnauLuaVon, SRC.danhMuc],
   },
   {
     slug: "thoi-than",
@@ -476,13 +500,14 @@ export const RICE_DISEASES: RiceDisease[] = [
     chemicalIntro: "Chủ yếu phòng bằng canh tác; khi bệnh xuất hiện có thể phun thuốc trừ nấm lưu dẫn vào phần gốc.",
     actives: [
       { name: "Hexaconazole, Propiconazole, Difenoconazole", note: "FRAC 3 – lưu dẫn, trừ nhiều loại nấm hại gốc, bẹ." },
-      { name: "Validamycin", note: "Kháng sinh nông nghiệp – hạn chế nấm hại bẹ, thân gần mặt nước." },
+      { name: "Validamycin", note: "Kháng sinh nông nghiệp – được ghi nhận có hiệu quả trên nấm thối thân; chọn sản phẩm có đăng ký trên lúa." },
+      { name: "Azoxystrobin", note: "FRAC 11 – phun khi lúa bắt đầu trổ, có thể phối hợp với propiconazole." },
     ],
     timing: ["Phun kỹ vào gốc khi thấy vết bệnh ở bẹ ngoài, theo nhãn; chọn sản phẩm có đăng ký trên lúa."],
     productGroups: FUNGI,
-    productAi: /hexaconazole|propiconazole|difenoconazole|validamycin/,
+    productAi: /hexaconazole|propiconazole|difenoconazole|validamycin|azoxystrobin/,
     productText: /thoi than|thoi goc/,
-    sources: [SRC.vienLua, SRC.danhMuc],
+    sources: [SRC.ucIpmThoiThan, SRC.tnauThoiThan, SRC.danhMuc],
   },
   {
     slug: "hoa-cuc",
@@ -536,8 +561,8 @@ export const RICE_DISEASES: RiceDisease[] = [
       "Gieo sạ không đồng loạt, sạ dày, bón nhiều đạm; lúa non dưới 20 ngày dễ nhiễm.",
       "Phun thuốc trừ sâu bừa bãi giai đoạn đầu làm chết thiên địch, rầy bộc phát.",
     ],
-    stages: "Lúa nhiễm từ mạ đến đẻ nhánh; triệu chứng rõ sau nhiễm 2–3 tuần.",
-    damage: "Ruộng nhiễm nặng có thể mất trắng; tỷ lệ bệnh lên tới 50% ở ruộng bón nhiều đạm.",
+    stages: "Lúa nhiễm từ mạ đến đẻ nhánh; lúa dưới 20 ngày tuổi rất dễ nhiễm virus.",
+    damage: "Ruộng nhiễm nặng có thể mất trắng; vụ khô năm 1997 ở ĐBSCL có ruộng bón nhiều đạm tỷ lệ bệnh lên tới 50%.",
     cultural: [
       "Gieo sạ đồng loạt, né rầy theo lịch xuống giống của địa phương và đèn bẫy rầy.",
       "Dùng giống chống chịu rầy nâu; không sạ dày, không bón thừa đạm.",
