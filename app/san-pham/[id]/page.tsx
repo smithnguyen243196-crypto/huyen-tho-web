@@ -7,6 +7,7 @@ import { ZaloLink } from "@/components/ZaloButton";
 import NotionContent from "@/components/NotionContent";
 import SafeImg from "@/components/SafeImg";
 import { TEL_URL, ZALO_PHONE_DISPLAY } from "@/lib/contact";
+import { orderPageForProduct } from "@/lib/content/dat-mua";
 
 export const revalidate = 600;
 // Không tạo sẵn lúc build; trang tạo ở lần xem đầu rồi lưu lại (làm mới sau 10 phút hoặc khi lưu ở trang quản trị).
@@ -110,6 +111,7 @@ export default async function SanPhamDetailPage({ params }: Params) {
     return !/CẦN BỔ SUNG/i.test(text);
   });
   const hasStructuredBody = blocks.some((b) => b.type === "heading_1");
+  const orderPage = orderPageForProduct(product.id);
 
   return (
     <main className="flex-1 bg-[#f6f5f1]">
@@ -167,6 +169,14 @@ export default async function SanPhamDetailPage({ params }: Params) {
                 <span className="text-stone-500">Quy cách: </span>
                 {product.volumes.join(", ")}
               </p>
+            )}
+            {orderPage && (
+              <Link
+                href={`/dat-mua/${orderPage.slug}`}
+                className="mb-3 flex items-center justify-center gap-2 rounded-2xl bg-orange-500 py-4 text-lg font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 sm:max-w-sm"
+              >
+                🛒 Đặt mua · Xem video kết quả
+              </Link>
             )}
             <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-2">
               <ZaloLink>Hỏi giá &amp; tư vấn qua Zalo</ZaloLink>
