@@ -21,18 +21,18 @@ export default async function DangNhapPage({
         </p>
       )}
       <form action={loginAction} className="space-y-3">
-        <input type="hidden" name="from" value={from ?? "/noi-bo"} />
+        <input type="hidden" name="from" value={from && from !== "/noi-bo" ? from : "/noi-bo/quan-tri"} />
         <input
           type="password"
           name="password"
           placeholder="Mật khẩu nội bộ"
           required
           autoFocus
-          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-green-600 focus:outline-none"
+          className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
         />
         <button
           type="submit"
-          className="w-full rounded-md bg-green-700 px-3 py-2 text-sm font-medium text-white hover:bg-green-800"
+          className="w-full rounded-md bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-700"
         >
           Đăng nhập
         </button>
