@@ -1,8 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { getOrderPage } from "@/lib/content/dat-mua";
-import { getBangGia } from "@/lib/ban-hang/luu-tru";
+import { getTrangBan } from "@/lib/ban-hang/trang";
 import { dong, ngayGiaoDuKien, tinhGia } from "@/lib/ban-hang/gia";
 import { escapeHtml, guiTelegram } from "@/lib/ban-hang/telegram";
 
@@ -21,9 +20,9 @@ export async function datHang(_prev: KetQuaDatHang, form: FormData): Promise<Ket
   if (String(form.get("website") ?? "")) return { ok: true, maDon: "HT" };
 
   const slug = String(form.get("slug") ?? "");
-  const page = getOrderPage(slug);
-  const bang = await getBangGia(slug);
-  if (!page || !bang) return { ok: false, loi: "Không tìm thấy sản phẩm." };
+  const tb = await getTrangBan(slug);
+  if (!tb) return { ok: false, loi: "Không tìm thấy sản phẩm." };
+  const { page, bang } = tb;
 
   const ten = String(form.get("ten") ?? "").trim().slice(0, 80);
   const sdt = String(form.get("sdt") ?? "").replace(/[^\d+]/g, "");
