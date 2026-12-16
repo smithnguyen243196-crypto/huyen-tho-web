@@ -37,7 +37,7 @@ export default async function BanHangAdminPage() {
         {ORDER_PAGES.map((p) => {
           const bang = all.find((b) => b.slug === p.slug) ?? BANG_GIA_MAC_DINH.find((b) => b.slug === p.slug);
           const init = sapXep(
-            bang ?? { slug: p.slug, niemYet: 0, phiShip: 0, mienShip: false, mienShipTu: 1, mocNoiBat: 0, moc: [{ tu: 1, gia: 0, qua: "", giamThem: 0 }] }
+            bang ?? { slug: p.slug, niemYet: 0, phiShip: 0, mienShip: false, mienShipTu: 1, mocNoiBat: 0, moc: [{ tu: 1, gia: 0, qua: "", giamThem: 0 }], ketQua: [], danhGia: [] }
           );
           return (
             <section key={p.slug} className="rounded-2xl bg-white p-5 ring-1 ring-stone-200">

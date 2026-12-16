@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { requireStaff } from "@/lib/admin";
 import { chuanHoa, type BangGia } from "@/lib/ban-hang/gia";
-import { TAG_BANG_GIA, getTatCaBangGia, luuBangGia } from "@/lib/ban-hang/luu-tru";
+import { TAG_BANG_GIA, getTatCaBangGia, luuBangGia, taiAnhLen } from "@/lib/ban-hang/luu-tru";
 import { guiTelegram } from "@/lib/ban-hang/telegram";
 
 export type KetQua = { ok: boolean; message: string } | null;
@@ -34,5 +34,17 @@ export async function thuTelegram(_prev: KetQua): Promise<KetQua> {
     return { ok: true, message: "Đã gửi tin thử, anh mở Telegram xem." };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Gửi không được." };
+  }
+}
+
+/** Tải ảnh (đã thu nhỏ trên trình duyệt) lên Notion, trả về id để gắn vào kết quả/đánh giá. */
+export async function taiAnh(form: FormData): Promise<{ ok: true; id: string } | { ok: false; message: string }> {
+  try {
+    await requireStaff();
+    const file = form.get("file");
+    if (!(file instanceof File) || !file.type.startsWith("image/")) return { ok: false, message: "File này không phải ảnh." };
+    return { ok: true, id: await taiAnhLen(file) };
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Tải ảnh không được." };
   }
 }

@@ -15,6 +15,12 @@ export type MocGia = {
   giamThem: number;
 };
 
+/** Một ảnh/clip "hiệu quả sau khi sử dụng". `anh` = id khối ảnh trong trang Notion bán hàng. */
+export type KetQua = { anh: string; tieuDe: string; moTa: string };
+
+/** Một đánh giá thật của khách (anh Smith nhập từ tin nhắn Zalo/điện thoại). */
+export type DanhGia = { ten: string; noi: string; cay: string; sao: number; noiDung: string; anh: string; ngay: string };
+
 export type BangGia = {
   slug: string;
   /** Giá niêm yết 1 chai, hiện gạch ngang. */
@@ -28,6 +34,10 @@ export type BangGia = {
   moc: MocGia[];
   /** Mốc được gắn nhãn "Nhiều người chọn". */
   mocNoiBat: number;
+  /** Ảnh hiệu quả sau khi sử dụng. */
+  ketQua: KetQua[];
+  /** Đánh giá của bà con, mới nhất lên đầu. */
+  danhGia: DanhGia[];
 };
 
 export const BANG_GIA_MAC_DINH: BangGia[] = [
@@ -45,6 +55,8 @@ export const BANG_GIA_MAC_DINH: BangGia[] = [
       { tu: 20, gia: 162000, qua: "", giamThem: 0 },
       { tu: 30, gia: 158000, qua: "", giamThem: 0 },
     ],
+    ketQua: [],
+    danhGia: [],
   },
 ];
 
@@ -97,6 +109,27 @@ export function chuanHoa(raw: unknown): BangGia | null {
     })
     .filter((m) => m.tu > 0 && m.gia > 0);
   if (!moc.length) return null;
+  const str = (v: unknown, max = 600) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const ketQua = (Array.isArray(r.ketQua) ? r.ketQua : [])
+    .map((k) => {
+      const x = (k ?? {}) as Record<string, unknown>;
+      return { anh: str(x.anh, 64), tieuDe: str(x.tieuDe, 120), moTa: str(x.moTa, 300) };
+    })
+    .filter((k) => k.anh);
+  const danhGia = (Array.isArray(r.danhGia) ? r.danhGia : [])
+    .map((d) => {
+      const x = (d ?? {}) as Record<string, unknown>;
+      return {
+        ten: str(x.ten, 60),
+        noi: str(x.noi, 80),
+        cay: str(x.cay, 60),
+        sao: Math.min(5, Math.max(1, num(x.sao, 5))),
+        noiDung: str(x.noiDung, 800),
+        anh: str(x.anh, 64),
+        ngay: str(x.ngay, 20),
+      };
+    })
+    .filter((d) => d.ten && d.noiDung);
   return sapXep({
     slug: r.slug,
     niemYet: num(r.niemYet),
@@ -105,5 +138,15 @@ export function chuanHoa(raw: unknown): BangGia | null {
     mienShipTu: Math.max(1, num(r.mienShipTu, 1)),
     mocNoiBat: num(r.mocNoiBat),
     moc,
+    ketQua,
+    danhGia,
   });
+}
+
+/** Điểm trung bình và số đánh giá theo từng mức sao. */
+export function tongHopDanhGia(list: DanhGia[]) {
+  const dem = [0, 0, 0, 0, 0];
+  for (const d of list) dem[d.sao - 1]++;
+  const tb = list.length ? list.reduce((a, d) => a + d.sao, 0) / list.length : 0;
+  return { tb: Math.round(tb * 10) / 10, soLuong: list.length, dem };
 }

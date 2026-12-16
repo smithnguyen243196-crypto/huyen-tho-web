@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { luuGia, thuTelegram, type KetQua } from "@/app/noi-bo/ban-hang/actions";
-import { dong, sapXep, tinhGia, type BangGia, type MocGia } from "@/lib/ban-hang/gia";
+import { luuGia, taiAnh, thuTelegram, type KetQua } from "@/app/noi-bo/ban-hang/actions";
+import { dong, sapXep, tinhGia, type BangGia, type DanhGia, type KetQua as AnhKetQua, type MocGia } from "@/lib/ban-hang/gia";
+import { shrink } from "@/components/admin/EditForm";
 
 const o = "w-full rounded-lg px-2.5 py-2 ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600";
 const so = (v: string) => Math.max(0, parseInt(v.replace(/\D/g, ""), 10) || 0);
@@ -79,9 +80,12 @@ export default function SuaBangGia({ init, disabled }: { init: BangGia; disabled
         </div>
       )}
 
-      <div className="flex items-center gap-3">
+      <SuaKetQua list={b.ketQua} onChange={(ketQua) => setB({ ...b, ketQua })} />
+      <SuaDanhGia list={b.danhGia} onChange={(danhGia) => setB({ ...b, danhGia })} />
+
+      <div className="sticky bottom-0 -mx-5 flex items-center gap-3 border-t border-stone-200 bg-white/95 px-5 py-3 backdrop-blur">
         <button type="submit" disabled={pending || disabled} className="rounded-xl bg-brand-600 px-5 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50">
-          {pending ? "Đang lưu..." : "Lưu giá & quà"}
+          {pending ? "Đang lưu..." : "Lưu tất cả"}
         </button>
         {state && <span className={`text-sm ${state.ok ? "text-brand-700" : "text-red-600"}`}>{state.message}</span>}
       </div>
@@ -96,5 +100,106 @@ export function NutThuTelegram() {
       {state && <span className={state.ok ? "" : "text-red-600"}>{state.message}</span>}
       <button disabled={pending} className="shrink-0 rounded-lg bg-white px-3 py-1.5 font-semibold ring-1 ring-brand-300">{pending ? "..." : "Gửi tin thử"}</button>
     </form>
+  );
+}
+
+/** Nút chọn ảnh: thu nhỏ trên máy rồi tải lên Notion, trả id khối ảnh. */
+function ChonAnh({ onDone, label = "Chọn ảnh" }: { onDone: (id: string) => void; label?: string }) {
+  const [dang, setDang] = useState(false);
+  const [loi, setLoi] = useState("");
+  return (
+    <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-700">
+      <input
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (!f) return;
+          setDang(true);
+          setLoi("");
+          const fd = new FormData();
+          fd.set("file", await shrink(f));
+          const r = await taiAnh(fd);
+          setDang(false);
+          if (r.ok) onDone(r.id);
+          else setLoi(r.message);
+        }}
+      />
+      <span className="rounded-lg px-3 py-1.5 ring-1 ring-brand-300">{dang ? "Đang tải ảnh..." : label}</span>
+      {loi && <span className="font-normal text-red-600">{loi}</span>}
+    </label>
+  );
+}
+
+function SuaKetQua({ list, onChange }: { list: AnhKetQua[]; onChange: (l: AnhKetQua[]) => void }) {
+  const set = (i: number, p: Partial<AnhKetQua>) => onChange(list.map((k, j) => (j === i ? { ...k, ...p } : k)));
+  return (
+    <fieldset className="rounded-xl bg-stone-50 p-4">
+      <legend className="px-1 font-bold text-stone-900">Hiệu quả sau khi sử dụng (ảnh vườn thật)</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {list.map((k, i) => (
+          <div key={k.anh} className="flex gap-3 rounded-xl bg-white p-3 ring-1 ring-stone-200">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/anh-ban/${k.anh}`} alt="" className="h-24 w-20 shrink-0 rounded-lg object-cover" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <input className={o} value={k.tieuDe} placeholder="Vd: Sầu riêng chú Tư, Cai Lậy" onChange={(e) => set(i, { tieuDe: e.target.value })} />
+              <input className={o} value={k.moTa} placeholder="Vd: 15 ngày sau tưới, rễ tơ trắng ra nhiều" onChange={(e) => set(i, { moTa: e.target.value })} />
+              <div className="flex gap-3 text-xs">
+                {i > 0 && <button type="button" className="text-stone-500" onClick={() => onChange([list[i], ...list.filter((_, j) => j !== i)])}>Đưa lên đầu</button>}
+                <button type="button" className="text-red-600" onClick={() => onChange(list.filter((_, j) => j !== i))}>Xoá</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3">
+        <ChonAnh label="+ Thêm ảnh hiệu quả" onDone={(anh) => onChange([...list, { anh, tieuDe: "", moTa: "" }])} />
+      </div>
+    </fieldset>
+  );
+}
+
+const DG_MOI: DanhGia = { ten: "", noi: "", cay: "", sao: 5, noiDung: "", anh: "", ngay: "" };
+
+function SuaDanhGia({ list, onChange }: { list: DanhGia[]; onChange: (l: DanhGia[]) => void }) {
+  const set = (i: number, p: Partial<DanhGia>) => onChange(list.map((d, j) => (j === i ? { ...d, ...p } : d)));
+  return (
+    <fieldset className="rounded-xl bg-stone-50 p-4">
+      <legend className="px-1 font-bold text-stone-900">Đánh giá của bà con</legend>
+      <p className="mb-3 text-xs text-stone-500">Chỉ nhập đánh giá thật (chép từ tin nhắn Zalo, cuộc gọi của khách). Đánh giá mới đặt lên đầu. Thiếu tên hoặc nội dung thì không hiện.</p>
+      <div className="space-y-3">
+        {list.map((d, i) => (
+          <div key={i} className="space-y-2 rounded-xl bg-white p-3 ring-1 ring-stone-200">
+            <div className="grid gap-2 sm:grid-cols-4">
+              <input className={o} value={d.ten} placeholder="Tên: Chú Hùng" onChange={(e) => set(i, { ten: e.target.value })} />
+              <input className={o} value={d.noi} placeholder="Nơi: Cai Lậy, Tiền Giang" onChange={(e) => set(i, { noi: e.target.value })} />
+              <input className={o} value={d.cay} placeholder="Cây: Sầu riêng" onChange={(e) => set(i, { cay: e.target.value })} />
+              <input className={o} value={d.ngay} placeholder="Ngày: 12/2026" onChange={(e) => set(i, { ngay: e.target.value })} />
+            </div>
+            <textarea className={o} rows={2} value={d.noiDung} placeholder="Nội dung khách nói" onChange={(e) => set(i, { noiDung: e.target.value })} />
+            <div className="flex flex-wrap items-center gap-4 text-sm">
+              <span className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} type="button" aria-label={`${n} sao`} onClick={() => set(i, { sao: n })} className={`text-xl ${n <= d.sao ? "text-amber-400" : "text-stone-300"}`}>★</button>
+                ))}
+              </span>
+              {d.anh ? (
+                <span className="flex items-center gap-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/anh-ban/${d.anh}`} alt="" className="h-10 w-10 rounded object-cover" />
+                  <button type="button" className="text-xs text-stone-500" onClick={() => set(i, { anh: "" })}>Bỏ ảnh</button>
+                </span>
+              ) : (
+                <ChonAnh label="Kèm ảnh" onDone={(anh) => set(i, { anh })} />
+              )}
+              <button type="button" className="ml-auto text-xs text-red-600" onClick={() => onChange(list.filter((_, j) => j !== i))}>Xoá đánh giá</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button type="button" onClick={() => onChange([{ ...DG_MOI }, ...list])} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">+ Thêm đánh giá</button>
+    </fieldset>
   );
 }

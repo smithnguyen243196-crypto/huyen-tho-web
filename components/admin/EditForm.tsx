@@ -82,7 +82,7 @@ export function ProductForm({
 }
 
 /** Thu nhỏ ảnh trên trình duyệt (tối đa 1600px, JPEG) để tải nhanh và không vượt giới hạn. */
-async function shrink(file: File): Promise<File> {
+export async function shrink(file: File): Promise<File> {
   if (!file.type.startsWith("image/") || file.type === "image/svg+xml") return file;
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));

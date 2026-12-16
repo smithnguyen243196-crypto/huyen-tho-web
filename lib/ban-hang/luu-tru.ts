@@ -64,3 +64,18 @@ export async function luuBangGia(list: BangGia[]): Promise<void> {
     });
   }
 }
+
+/** Tải một ảnh lên Notion và gắn vào cuối trang bán hàng; trả về id khối ảnh. */
+export async function taiAnhLen(file: File): Promise<string> {
+  if (!coLuuNotion()) throw new Error("Chưa kết nối được Notion nên chưa tải ảnh được.");
+  const filename = file.name || "anh.jpg";
+  const upload = await notion.fileUploads.create({ mode: "single_part", filename, content_type: file.type });
+  await notion.fileUploads.send({ file_upload_id: upload.id, file: { filename, data: file } });
+  const res = await notion.blocks.children.append({
+    block_id: PAGE_ID,
+    children: [{ object: "block", type: "image", image: { type: "file_upload", file_upload: { id: upload.id } } }],
+  });
+  const id = res.results[0]?.id;
+  if (!id) throw new Error("Notion không trả về ảnh vừa tải.");
+  return id;
+}

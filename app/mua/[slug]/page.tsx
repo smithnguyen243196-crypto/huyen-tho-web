@@ -7,6 +7,8 @@ import { getBangGia } from "@/lib/ban-hang/luu-tru";
 import { dong } from "@/lib/ban-hang/gia";
 import VideoKetQua from "@/components/dat-mua/VideoKetQua";
 import KhungBanHang from "@/components/ban-hang/KhungBanHang";
+import HieuQua from "@/components/ban-hang/HieuQua";
+import DanhGiaKhach from "@/components/ban-hang/DanhGiaKhach";
 import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
 
 /**
@@ -88,6 +90,8 @@ export default async function MuaPage({ params }: Params) {
               </div>
             )}
 
+            <HieuQua list={bang.ketQua} />
+            <DanhGiaKhach list={bang.danhGia} />
           </div>
 
           <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
