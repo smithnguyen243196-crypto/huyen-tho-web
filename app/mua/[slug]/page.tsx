@@ -7,6 +7,7 @@ import { getBangGia } from "@/lib/ban-hang/luu-tru";
 import { dong } from "@/lib/ban-hang/gia";
 import VideoKetQua from "@/components/dat-mua/VideoKetQua";
 import KhungBanHang from "@/components/ban-hang/KhungBanHang";
+import NgayGiao from "@/components/ban-hang/NgayGiao";
 import HieuQua from "@/components/ban-hang/HieuQua";
 import DanhGiaKhach from "@/components/ban-hang/DanhGiaKhach";
 import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
@@ -38,8 +39,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const CAM_KET = [
-  { icon: "🚚", title: "Giao tận nhà 3–5 ngày", desc: "Giao tới ấp, xã của bà con." },
+const CAM_KET: { icon: string; title: string; desc: React.ReactNode }[] = [
+  { icon: "🚚", title: "Giao tận nhà 3–5 ngày", desc: <NgayGiao truoc="Đặt hôm nay, dự kiến nhận " /> },
   { icon: "📦", title: "Kiểm hàng rồi trả tiền", desc: "Mở xem đúng hàng mới thanh toán." },
   { icon: "🧑‍🌾", title: "Tư vấn kỹ thuật 1-1", desc: "Hỏi cách dùng theo từng cây qua Zalo." },
   { icon: "✅", title: "Hàng chính hãng", desc: "Có số quyết định lưu hành, tem nhãn đầy đủ." },
