@@ -58,10 +58,10 @@ export const ORDER_PAGES: OrderPage[] = [
     quyCach: "Chai 450ml",
     badges: ["Hữu cơ 50%", "Axit fulvic 1,6%", "Đạm 3%"],
     video: {
-      url: "",
+      url: "https://youtube.com/shorts/HE-yKejYQGA",
       khung: "doc",
-      tieuDe: "Kết quả thực tế sau khi dùng Organic 65",
-      moTa: "Rễ trắng ra nhiều, đọt bung đều, lá xanh dày.",
+      tieuDe: "Hiệu quả sau khi sử dụng Organic 65",
+      moTa: "Bấm để xem video thực tế.",
     },
     benefits: [
       // Theo mục "Công dụng" trên nhãn chai.
