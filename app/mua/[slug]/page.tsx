@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ORDER_PAGES, getOrderPage } from "@/lib/content/dat-mua";
+import { ORDER_PAGES } from "@/lib/content/dat-mua";
+import { getTrangBan } from "@/lib/ban-hang/trang";
 import { stampedImages } from "@/lib/stamped";
-import { getBangGia } from "@/lib/ban-hang/luu-tru";
 import { dong } from "@/lib/ban-hang/gia";
 import VideoKetQua from "@/components/dat-mua/VideoKetQua";
 import KhungBanHang from "@/components/ban-hang/KhungBanHang";
@@ -21,14 +21,15 @@ type Params = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
   return ORDER_PAGES.map((p) => ({ slug: p.slug }));
 }
-export const dynamicParams = false;
+// Sản phẩm thêm mới trong quản trị cũng có trang (dựng khi có người mở lần đầu).
+export const dynamicParams = true;
 export const revalidate = 600;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const page = getOrderPage(slug);
-  if (!page) return {};
-  const bang = await getBangGia(slug);
+  const tb = await getTrangBan(slug);
+  if (!tb) return {};
+  const { page, bang } = tb;
   const image = stampedImages(page.kiotCode)[0];
   const giaTu = bang ? ` Chỉ từ ${dong(bang.moc[bang.moc.length - 1].gia)}/chai.` : "";
   const description = `${page.tagline}.${giaTu} Giao tận nhà, kiểm hàng rồi trả tiền.`;
@@ -48,16 +49,15 @@ const CAM_KET: { icon: string; title: string; desc: React.ReactNode }[] = [
 
 export default async function MuaPage({ params }: Params) {
   const { slug } = await params;
-  const page = getOrderPage(slug);
-  const bang = await getBangGia(slug);
-  if (!page || !bang) notFound();
+  const tb = await getTrangBan(slug);
+  if (!tb) notFound();
+  const { page, bang } = tb;
   const images = stampedImages(page.kiotCode);
   const giaThapNhat = bang.moc[bang.moc.length - 1].gia;
-  // Quản lý sửa ở /noi-bo/ban-hang; ô nào để trống thì dùng nội dung mặc định theo nhãn.
-  const chon = (sua: string[] | undefined, macDinh: string[] | undefined) => (sua && sua.length ? sua : macDinh ?? []);
-  const dungCho = chon(bang.noiDung?.dungCho, page.crops);
-  const cachDung = chon(bang.noiDung?.cachDung, page.cachDung);
-  const luuY = chon(bang.noiDung?.luuY, page.luuY);
+  // Đã ghép phần quản lý sửa ở /noi-bo/ban-hang (lib/ban-hang/trang.ts).
+  const dungCho = page.crops;
+  const cachDung = page.cachDung;
+  const luuY = page.luuY ?? [];
 
   return (
     <main className="flex-1 bg-[#f7f7f4] pb-24 lg:pb-12">
@@ -112,27 +112,39 @@ export default async function MuaPage({ params }: Params) {
             <DanhGiaKhach list={bang.danhGia} />
 
             <section className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
-              <h2 className="text-lg font-extrabold text-stone-900">Công dụng</h2>
-              <ul className="mt-3 grid grid-cols-2 gap-2.5">
-                {page.benefits.map((b) => (
-                  <li key={b.title} className="rounded-2xl bg-brand-50/60 p-3">
-                    <span className="text-2xl" aria-hidden>{b.icon}</span>
-                    <p className="mt-1 font-bold leading-snug text-stone-900">{b.title}</p>
-                    <p className="mt-0.5 text-sm leading-snug text-stone-600">{b.desc}</p>
-                  </li>
-                ))}
-              </ul>
-              <h3 className="mt-5 font-bold text-stone-900">Dùng cho</h3>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {dungCho.map((c) => (
-                  <span key={c} className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700">{c}</span>
-                ))}
-              </div>
-              <h3 className="mt-5 font-bold text-stone-900">Cách dùng</h3>
+              {page.benefits.length > 0 && (
+                <>
+                  <h2 className="mb-3 text-lg font-extrabold text-stone-900">Công dụng</h2>
+                  <ul className="mb-5 grid grid-cols-2 gap-2.5">
+                    {page.benefits.map((b) => (
+                      <li key={b.title} className="rounded-2xl bg-brand-50/60 p-3">
+                        <span className="text-2xl" aria-hidden>{b.icon}</span>
+                        <p className="mt-1 font-bold leading-snug text-stone-900">{b.title}</p>
+                        {b.desc && <p className="mt-0.5 text-sm leading-snug text-stone-600">{b.desc}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {dungCho.length > 0 && (
+                <>
+                  <h3 className="font-bold text-stone-900">Dùng cho</h3>
+                  <div className="mb-5 mt-2 flex flex-wrap gap-1.5">
+                    {dungCho.map((c) => (
+                      <span key={c} className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700">{c}</span>
+                    ))}
+                  </div>
+                </>
+              )}
+              <h3 className="font-bold text-stone-900">Cách dùng</h3>
               <ul className="mt-2 space-y-1.5 text-sm text-stone-700">
-                {cachDung.map((c) => (
-                  <li key={c} className="flex gap-2"><span className="text-brand-600">✔</span>{c}</li>
-                ))}
+                {cachDung.length ? (
+                  cachDung.map((c) => (
+                    <li key={c} className="flex gap-2"><span className="text-brand-600">✔</span>{c}</li>
+                  ))
+                ) : (
+                  <li>Theo hướng dẫn trên nhãn chai. Cần hỏi kỹ, bà con gọi hoặc nhắn Zalo Huyên Thọ.</li>
+                )}
               </ul>
               {luuY.length > 0 && (
                 <>
@@ -144,7 +156,7 @@ export default async function MuaPage({ params }: Params) {
               )}
               <dl className="mt-5 grid gap-1 border-t border-stone-100 pt-3 text-sm text-stone-600">
                 {page.soDangKy && <div><dt className="inline font-semibold">Số quyết định lưu hành: </dt><dd className="inline">{page.soDangKy}</dd></div>}
-                <div><dt className="inline font-semibold">Xuất xứ: </dt><dd className="inline">Thổ Nhĩ Kỳ · Loại phân bón: hữu cơ · Bón rễ</dd></div>
+                {page.xuatXu && <div><dt className="inline font-semibold">Xuất xứ: </dt><dd className="inline">{page.xuatXu}</dd></div>}
                 {page.phanPhoi && <div><dt className="inline font-semibold">Nhà phân phối: </dt><dd className="inline">{page.phanPhoi}</dd></div>}
                 <div><dt className="inline font-semibold">Đại lý bán: </dt><dd className="inline">Huyên Thọ · {ZALO_PHONE_DISPLAY}</dd></div>
               </dl>

@@ -45,6 +45,8 @@ export type OrderPage = {
   phanPhoi?: string;
   /** Lưu ý an toàn, bảo quản theo nhãn. */
   luuY?: string[];
+  /** Xuất xứ / loại sản phẩm, vd "Thổ Nhĩ Kỳ · Loại phân bón: hữu cơ · Bón rễ". */
+  xuatXu?: string;
 };
 
 export const ORDER_PAGES: OrderPage[] = [
@@ -88,6 +90,7 @@ export const ORDER_PAGES: OrderPage[] = [
     donViChiuTrachNhiem: "Công ty Cổ phần Vật tư Nông nghiệp Huy Hoàng (đơn vị đăng ký)",
     phanPhoi: "Công ty TNHH Giải pháp Nông nghiệp AgriPlus",
     soDangKy: "315/QĐ-TTTV-PB ngày 15/05/2025",
+    xuatXu: "Thổ Nhĩ Kỳ · Loại phân bón: hữu cơ · Bón rễ",
     soLuong: ["1 chai", "5 chai", "10 chai", "1 thùng"],
   },
 ];

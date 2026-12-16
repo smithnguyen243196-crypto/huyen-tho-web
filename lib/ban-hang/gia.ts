@@ -24,6 +24,27 @@ export type DanhGia = { ten: string; noi: string; cay: string; sao: number; noiD
 /** Nội dung quản lý tự sửa được. Mảng trống = dùng nội dung mặc định theo nhãn (lib/content/dat-mua.ts). */
 export type NoiDungSua = { dungCho: string[]; cachDung: string[]; luuY: string[] };
 
+/** Thông tin sản phẩm trên trang bán, quản lý sửa ở /noi-bo/ban-hang. Ô trống = dùng mặc định trong lib/content/dat-mua.ts. */
+export type TrangSua = {
+  notionId: string;
+  kiotCode: string;
+  ten: string;
+  tenNgan: string;
+  moTa: string;
+  quyCach: string;
+  /** Con số nổi bật trên nhãn, vd "Hữu cơ 50%". */
+  nhan: string[];
+  /** Mỗi dòng "🌱 Tiêu đề: mô tả". */
+  congDung: string[];
+  video: string;
+  videoNgang: boolean;
+  soDangKy: string;
+  phanPhoi: string;
+  xuatXu: string;
+  /** Bật: tạm ẩn trang (khách mở link thấy "không tìm thấy"). */
+  an: boolean;
+};
+
 export type BangGia = {
   slug: string;
   /** Giá niêm yết 1 chai, hiện gạch ngang. */
@@ -43,6 +64,8 @@ export type BangGia = {
   danhGia: DanhGia[];
   /** Dùng cho / Cách dùng / Lưu ý do quản lý sửa. */
   noiDung?: NoiDungSua;
+  /** Thông tin sản phẩm do quản lý sửa (bắt buộc với sản phẩm thêm mới trong quản trị). */
+  trang?: TrangSua;
 };
 
 export const BANG_GIA_MAC_DINH: BangGia[] = [
@@ -106,7 +129,7 @@ export function chuanHoa(raw: unknown): BangGia | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.round(v)) : d);
-  if (typeof r.slug !== "string" || !Array.isArray(r.moc)) return null;
+  if (typeof r.slug !== "string" || !/^[a-z0-9][a-z0-9-]{1,59}$/.test(r.slug) || !Array.isArray(r.moc)) return null;
   const moc = (r.moc as unknown[])
     .map((m) => {
       const x = (m ?? {}) as Record<string, unknown>;
@@ -139,6 +162,25 @@ export function chuanHoa(raw: unknown): BangGia | null {
   const dong_ = (v: unknown, max: number) =>
     (Array.isArray(v) ? v : []).map((x) => str(x, max)).filter(Boolean).slice(0, 30);
   const noiDung: NoiDungSua = { dungCho: dong_(nd.dungCho, 60), cachDung: dong_(nd.cachDung, 400), luuY: dong_(nd.luuY, 300) };
+  const tr = r.trang && typeof r.trang === "object" ? (r.trang as Record<string, unknown>) : null;
+  const trang: TrangSua | undefined = tr
+    ? {
+        notionId: str(tr.notionId, 64),
+        kiotCode: str(tr.kiotCode, 40),
+        ten: str(tr.ten, 120),
+        tenNgan: str(tr.tenNgan, 60),
+        moTa: str(tr.moTa, 200),
+        quyCach: str(tr.quyCach, 60),
+        nhan: dong_(tr.nhan, 40).slice(0, 6),
+        congDung: dong_(tr.congDung, 300).slice(0, 8),
+        video: str(tr.video, 300),
+        videoNgang: Boolean(tr.videoNgang),
+        soDangKy: str(tr.soDangKy, 120),
+        phanPhoi: str(tr.phanPhoi, 160),
+        xuatXu: str(tr.xuatXu, 160),
+        an: Boolean(tr.an),
+      }
+    : undefined;
   return sapXep({
     slug: r.slug,
     niemYet: num(r.niemYet),
@@ -150,6 +192,7 @@ export function chuanHoa(raw: unknown): BangGia | null {
     ketQua,
     danhGia,
     noiDung,
+    trang,
   });
 }
 

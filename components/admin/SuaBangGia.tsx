@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { luuGia, taiAnh, thuTelegram, type KetQua } from "@/app/noi-bo/ban-hang/actions";
-import { dong, sapXep, tinhGia, type NoiDungSua, type BangGia, type DanhGia, type KetQua as AnhKetQua, type MocGia } from "@/lib/ban-hang/gia";
+import { dong, sapXep, tinhGia, type NoiDungSua, type TrangSua, type BangGia, type DanhGia, type KetQua as AnhKetQua, type MocGia } from "@/lib/ban-hang/gia";
 import { shrink } from "@/components/admin/EditForm";
 
 const o = "w-full rounded-lg px-2.5 py-2 ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600";
@@ -16,11 +16,13 @@ export default function SuaBangGia({ init, disabled }: { init: BangGia; disabled
   const clean = sapXep({
     ...b,
     noiDung: b.noiDung && { dungCho: tach(b.noiDung.dungCho), cachDung: tach(b.noiDung.cachDung), luuY: tach(b.noiDung.luuY) },
+    trang: b.trang && { ...b.trang, nhan: tach(b.trang.nhan), congDung: tach(b.trang.congDung) },
   });
 
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="data" value={JSON.stringify(clean)} />
+      {b.trang && <SuaTrang t={b.trang} onChange={(trang) => setB({ ...b, trang })} />}
       <div className="grid gap-3 sm:grid-cols-4">
         <label className="text-sm">
           <span className="font-semibold text-stone-700">Giá lẻ niêm yết</span>
@@ -235,6 +237,56 @@ function SuaNoiDung({ nd, onChange }: { nd: NoiDungSua; onChange: (nd: NoiDungSu
       {o1("dungCho", "Dùng cho", "(mỗi dòng 1 loại cây)", 4)}
       {o1("cachDung", "Cách dùng", "(mỗi dòng 1 bước hoặc 1 loại cây)", 7)}
       {o1("luuY", "Lưu ý", "(mỗi dòng 1 ý)", 4)}
+    </div>
+  );
+}
+
+/** Thông tin sản phẩm trên trang bán: tên, mô tả, công dụng, video, thông tin nhãn. */
+function SuaTrang({ t, onChange }: { t: TrangSua; onChange: (t: TrangSua) => void }) {
+  const o = "mt-1 w-full rounded-lg px-2.5 py-2 text-sm ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600";
+  const set = (patch: Partial<TrangSua>) => onChange({ ...t, ...patch });
+  const o1 = (k: "ten" | "tenNgan" | "moTa" | "quyCach" | "soDangKy" | "phanPhoi" | "xuatXu" | "video", label: string, goiY = "") => (
+    <label className="block text-sm">
+      <span className="font-semibold text-stone-700">{label}</span>
+      <input className={o} value={t[k]} placeholder={goiY} onChange={(e) => set({ [k]: e.target.value } as Partial<TrangSua>)} />
+    </label>
+  );
+  return (
+    <div className="space-y-3 rounded-xl border border-stone-200 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-bold text-stone-900">Thông tin sản phẩm trên trang</h3>
+        <label className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold ${t.an ? "bg-amber-100 text-amber-800" : "bg-brand-50 text-brand-800"}`}>
+          <input type="checkbox" className="h-4 w-4 accent-amber-600" checked={t.an} onChange={(e) => set({ an: e.target.checked })} />
+          {t.an ? "Đang tạm ẩn (khách chưa xem được)" : "Tạm ẩn trang"}
+        </label>
+      </div>
+      <p className="text-xs text-stone-500">Nội dung phải đúng nhãn chai: không tự thêm công dụng, liều hay đối tượng không có trên nhãn.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {o1("ten", "Tên đầy đủ")}
+        {o1("tenNgan", "Tên ngắn (trên nút, tin Telegram)")}
+        {o1("moTa", "Dòng mô tả dưới tên", "vd: Phân bón hữu cơ bón gốc dạng nước")}
+        {o1("quyCach", "Quy cách", "vd: Chai 450ml")}
+      </div>
+      <label className="block text-sm">
+        <span className="font-semibold text-stone-700">Nhãn nổi bật</span> <span className="text-stone-500">(mỗi dòng 1 nhãn, tối đa 6, vd: Hữu cơ 50%)</span>
+        <textarea className={o} rows={3} value={t.nhan.join("\n")} onChange={(e) => set({ nhan: e.target.value.split("\n") })} />
+      </label>
+      <label className="block text-sm">
+        <span className="font-semibold text-stone-700">Công dụng</span> <span className="text-stone-500">(mỗi dòng: biểu tượng, tiêu đề, dấu hai chấm, mô tả. Vd: 🌱 Kích rễ mạnh: Rễ trắng ra nhiều)</span>
+        <textarea className={o} rows={5} value={t.congDung.join("\n")} onChange={(e) => set({ congDung: e.target.value.split("\n") })} />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        {o1("video", "Link video hiệu quả (YouTube/Facebook)", "https://youtube.com/shorts/...")}
+        <label className="flex items-center gap-2 pb-2 text-sm text-stone-700">
+          <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={t.videoNgang} onChange={(e) => set({ videoNgang: e.target.checked })} />
+          Video quay ngang
+        </label>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {o1("soDangKy", "Số đăng ký / lưu hành")}
+        {o1("phanPhoi", "Nhà phân phối")}
+        {o1("xuatXu", "Xuất xứ / loại", "vd: Việt Nam · Thuốc trừ sâu")}
+      </div>
     </div>
   );
 }
