@@ -1,0 +1,152 @@
+/**
+ * Bảng giá theo số chai và quà tặng cho trang bán hàng chạy quảng cáo (/mua/<slug>).
+ * Dữ liệu thật do anh Smith nhập ở /noi-bo/ban-hang và lưu trong Notion.
+ * BANG_GIA_MAC_DINH chỉ dùng khi chưa cấu hình Notion.
+ */
+
+export type MocGia = {
+  /** Mua từ bao nhiêu chai trở lên thì áp dụng mốc này. */
+  tu: number;
+  /** Giá mỗi chai (đồng). */
+  gia: number;
+  /** Quà tặng khi đạt mốc, để trống nếu không có. */
+  qua: string;
+  /** Giảm thêm trên tổng đơn (đồng), 0 nếu không có. */
+  giamThem: number;
+};
+
+/** Một ảnh/clip "hiệu quả sau khi sử dụng". `anh` = id khối ảnh trong trang Notion bán hàng. */
+export type KetQua = { anh: string; tieuDe: string; moTa: string };
+
+/** Một đánh giá thật của khách (anh Smith nhập từ tin nhắn Zalo/điện thoại). */
+export type DanhGia = { ten: string; noi: string; cay: string; sao: number; noiDung: string; anh: string; ngay: string };
+
+export type BangGia = {
+  slug: string;
+  /** Giá niêm yết 1 chai, hiện gạch ngang. */
+  niemYet: number;
+  /** Phí giao hàng (đồng). */
+  phiShip: number;
+  /** Bật: miễn phí giao hàng cho đơn từ `mienShipTu` chai. */
+  mienShip: boolean;
+  mienShipTu: number;
+  /** Các mốc, xếp tăng dần theo `tu`. */
+  moc: MocGia[];
+  /** Mốc được gắn nhãn "Nhiều người chọn". */
+  mocNoiBat: number;
+  /** Ảnh hiệu quả sau khi sử dụng. */
+  ketQua: KetQua[];
+  /** Đánh giá của bà con, mới nhất lên đầu. */
+  danhGia: DanhGia[];
+};
+
+export const BANG_GIA_MAC_DINH: BangGia[] = [
+  {
+    slug: "organic-65",
+    niemYet: 215000,
+    phiShip: 25000,
+    mienShip: true,
+    mienShipTu: 1,
+    mocNoiBat: 10,
+    moc: [
+      { tu: 1, gia: 185000, qua: "", giamThem: 0 },
+      { tu: 5, gia: 175000, qua: "", giamThem: 0 },
+      { tu: 10, gia: 168000, qua: "", giamThem: 0 },
+      { tu: 20, gia: 162000, qua: "", giamThem: 0 },
+      { tu: 30, gia: 158000, qua: "", giamThem: 0 },
+    ],
+    ketQua: [],
+    danhGia: [],
+  },
+];
+
+export type TinhGia = {
+  soChai: number;
+  moc: MocGia;
+  donGia: number;
+  tienHang: number;
+  giamThem: number;
+  phiShip: number;
+  tong: number;
+  /** Tiết kiệm so với giá niêm yết (gồm giảm thêm, không tính ship). */
+  tietKiem: number;
+  /** Mốc kế tiếp (để nhắc "mua thêm X chai"). */
+  mocKe: MocGia | null;
+};
+
+export function sapXep(bang: BangGia): BangGia {
+  return { ...bang, moc: [...bang.moc].filter((m) => m.tu > 0 && m.gia > 0).sort((a, b) => a.tu - b.tu) };
+}
+
+export function tinhGia(bang: BangGia, soChai: number): TinhGia {
+  const moc = bang.moc;
+  const n = Math.max(1, Math.floor(soChai));
+  let hienTai = moc[0];
+  for (const m of moc) if (n >= m.tu) hienTai = m;
+  const mocKe = moc.find((m) => m.tu > n) ?? null;
+  const tienHang = hienTai.gia * n;
+  const giamThem = Math.min(hienTai.giamThem, tienHang);
+  const phiShip = bang.mienShip && n >= bang.mienShipTu ? 0 : bang.phiShip;
+  const tong = tienHang - giamThem + phiShip;
+  const tietKiem = Math.max(0, bang.niemYet * n - (tienHang - giamThem));
+  return { soChai: n, moc: hienTai, donGia: hienTai.gia, tienHang, giamThem, phiShip, tong, tietKiem, mocKe };
+}
+
+export function dong(n: number): string {
+  return `${n.toLocaleString("vi-VN")}đ`;
+}
+
+/** Kiểm dữ liệu từ Notion/biểu mẫu, bỏ dòng hỏng. */
+export function chuanHoa(raw: unknown): BangGia | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const num = (v: unknown, d = 0) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.round(v)) : d);
+  if (typeof r.slug !== "string" || !Array.isArray(r.moc)) return null;
+  const moc = (r.moc as unknown[])
+    .map((m) => {
+      const x = (m ?? {}) as Record<string, unknown>;
+      return { tu: num(x.tu), gia: num(x.gia), qua: typeof x.qua === "string" ? x.qua.trim() : "", giamThem: num(x.giamThem) };
+    })
+    .filter((m) => m.tu > 0 && m.gia > 0);
+  if (!moc.length) return null;
+  const str = (v: unknown, max = 600) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const ketQua = (Array.isArray(r.ketQua) ? r.ketQua : [])
+    .map((k) => {
+      const x = (k ?? {}) as Record<string, unknown>;
+      return { anh: str(x.anh, 64), tieuDe: str(x.tieuDe, 120), moTa: str(x.moTa, 300) };
+    })
+    .filter((k) => k.anh);
+  const danhGia = (Array.isArray(r.danhGia) ? r.danhGia : [])
+    .map((d) => {
+      const x = (d ?? {}) as Record<string, unknown>;
+      return {
+        ten: str(x.ten, 60),
+        noi: str(x.noi, 80),
+        cay: str(x.cay, 60),
+        sao: Math.min(5, Math.max(1, num(x.sao, 5))),
+        noiDung: str(x.noiDung, 800),
+        anh: str(x.anh, 64),
+        ngay: str(x.ngay, 20),
+      };
+    })
+    .filter((d) => d.ten && d.noiDung);
+  return sapXep({
+    slug: r.slug,
+    niemYet: num(r.niemYet),
+    phiShip: num(r.phiShip),
+    mienShip: Boolean(r.mienShip),
+    mienShipTu: Math.max(1, num(r.mienShipTu, 1)),
+    mocNoiBat: num(r.mocNoiBat),
+    moc,
+    ketQua,
+    danhGia,
+  });
+}
+
+/** Điểm trung bình và số đánh giá theo từng mức sao. */
+export function tongHopDanhGia(list: DanhGia[]) {
+  const dem = [0, 0, 0, 0, 0];
+  for (const d of list) dem[d.sao - 1]++;
+  const tb = list.length ? list.reduce((a, d) => a + d.sao, 0) / list.length : 0;
+  return { tb: Math.round(tb * 10) / 10, soLuong: list.length, dem };
+}

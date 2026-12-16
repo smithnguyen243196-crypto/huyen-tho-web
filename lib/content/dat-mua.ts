@@ -37,6 +37,14 @@ export type OrderPage = {
   cachDung: string[];
   /** Lựa chọn số lượng khi đặt. */
   soLuong: string[];
+  /** Tổ chức chịu trách nhiệm đưa sản phẩm ra thị trường (theo nhãn), bắt buộc khi quảng cáo phân bón. Để trống thì trang ghi "theo nhãn". */
+  donViChiuTrachNhiem?: string;
+  /** Số quyết định công nhận lưu hành (phân bón) hoặc số đăng ký (thuốc), nếu có. */
+  soDangKy?: string;
+  /** Đơn vị phân phối ghi trên nhãn (nếu khác đơn vị đăng ký). */
+  phanPhoi?: string;
+  /** Lưu ý an toàn, bảo quản theo nhãn. */
+  luuY?: string[];
 };
 
 export const ORDER_PAGES: OrderPage[] = [
@@ -46,7 +54,7 @@ export const ORDER_PAGES: OrderPage[] = [
     kiotCode: "SP1234452",
     name: "Organic 65 (Greengro HH)",
     shortName: "Organic 65",
-    tagline: "Phân bón hữu cơ dạng nước, nhập khẩu Thổ Nhĩ Kỳ",
+    tagline: "Phân bón hữu cơ bón gốc dạng nước, nhập khẩu Thổ Nhĩ Kỳ",
     quyCach: "Chai 450ml",
     badges: ["Hữu cơ 50%", "Axit fulvic 1,6%", "Đạm 3%"],
     video: {
@@ -56,17 +64,30 @@ export const ORDER_PAGES: OrderPage[] = [
       moTa: "Rễ trắng ra nhiều, đọt bung đều, lá xanh dày.",
     },
     benefits: [
-      { icon: "🌱", title: "Kích rễ mạnh", desc: "Rễ tơ trắng ra nhiều, bộ rễ to khỏe, cây ăn phân tốt hơn." },
-      { icon: "🌿", title: "Bung đọt, xanh lá", desc: "Đọt mập, lá xanh và dày, cây lên đều." },
-      { icon: "🍈", title: "Dưỡng trái", desc: "Nuôi trái non, trái lớn đều, da bóng đẹp." },
-      { icon: "💪", title: "Phục hồi cây suy", desc: "Cây sau thu hoạch, cây già nhanh lại sức." },
+      // Theo mục "Công dụng" trên nhãn chai.
+      { icon: "🌱", title: "Kích rễ mạnh", desc: "Siêu kích rễ, dưỡng rễ to khỏe. Đất tơi xốp, nâng pH." },
+      { icon: "🌿", title: "Bung đọt, xanh lá", desc: "Bung đọt mạnh, mập đọt, xanh lá, dày lá." },
+      { icon: "🍈", title: "Dưỡng trái", desc: "Dưỡng trái non, thúc to trái, trái bóng da." },
+      { icon: "💪", title: "Phục hồi cây suy", desc: "Phục hồi cây suy sau thu hoạch, tăng sức sống cho cây già." },
     ],
-    crops: ["Sầu riêng", "Cây ăn trái", "Rau màu", "Cây công nghiệp", "Hoa kiểng"],
+    crops: ["Cây ăn trái", "Sầu riêng", "Rau màu", "Cây lương thực", "Cây công nghiệp", "Hoa kiểng"],
+    // Theo mục "Hướng dẫn sử dụng" trên nhãn: phương thức bón rễ (tưới gốc).
     cachDung: [
-      "Tưới gốc hoặc phun lá, pha theo hướng dẫn trên nhãn.",
-      "Đất được tơi xốp, nâng pH đất chua.",
-      "Pha chung được với thuốc BVTV.",
+      "Pha 1 lít phân với 400 lít nước, tưới gốc.",
+      "Cây ăn trái: 45–65 lít phân/ha/lần, tưới gốc lúc ra hoa, nuôi trái và sau thu hoạch.",
+      "Rau màu: 40–55 lít phân/ha/lần, tưới gốc 2 lần/vụ (5–7 ngày và 20–25 ngày sau gieo trồng).",
+      "Cây công nghiệp dài ngày: 50–70 lít phân/ha/lần, tưới gốc sau thu hoạch hoặc khi trồng mới, định kỳ 40–50 ngày/lần.",
+      "Cây lương thực, cây hoa kiểng và các cây khác: xem hướng dẫn chi tiết trên nhãn.",
+      "Có thể pha chung với thuốc BVTV.",
     ],
+    luuY: [
+      "Bảo quản nơi khô ráo, thoáng mát. Để xa tầm tay trẻ em.",
+      "Không ăn uống khi bón. Rửa sạch tay sau khi sử dụng.",
+      "Hạn dùng 36 tháng kể từ ngày sản xuất.",
+    ],
+    donViChiuTrachNhiem: "Công ty Cổ phần Vật tư Nông nghiệp Huy Hoàng (đơn vị đăng ký)",
+    phanPhoi: "Công ty TNHH Giải pháp Nông nghiệp AgriPlus",
+    soDangKy: "315/QĐ-TTTV-PB ngày 15/05/2025",
     soLuong: ["1 chai", "5 chai", "10 chai", "1 thùng"],
   },
 ];
