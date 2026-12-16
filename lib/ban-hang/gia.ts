@@ -21,6 +21,9 @@ export type KetQua = { anh: string; tieuDe: string; moTa: string };
 /** Một đánh giá thật của khách (anh Smith nhập từ tin nhắn Zalo/điện thoại). */
 export type DanhGia = { ten: string; noi: string; cay: string; sao: number; noiDung: string; anh: string; ngay: string };
 
+/** Nội dung quản lý tự sửa được. Mảng trống = dùng nội dung mặc định theo nhãn (lib/content/dat-mua.ts). */
+export type NoiDungSua = { dungCho: string[]; cachDung: string[]; luuY: string[] };
+
 export type BangGia = {
   slug: string;
   /** Giá niêm yết 1 chai, hiện gạch ngang. */
@@ -38,6 +41,8 @@ export type BangGia = {
   ketQua: KetQua[];
   /** Đánh giá của bà con, mới nhất lên đầu. */
   danhGia: DanhGia[];
+  /** Dùng cho / Cách dùng / Lưu ý do quản lý sửa. */
+  noiDung?: NoiDungSua;
 };
 
 export const BANG_GIA_MAC_DINH: BangGia[] = [
@@ -130,6 +135,10 @@ export function chuanHoa(raw: unknown): BangGia | null {
       };
     })
     .filter((d) => d.ten && d.noiDung);
+  const nd = (r.noiDung ?? {}) as Record<string, unknown>;
+  const dong_ = (v: unknown, max: number) =>
+    (Array.isArray(v) ? v : []).map((x) => str(x, max)).filter(Boolean).slice(0, 30);
+  const noiDung: NoiDungSua = { dungCho: dong_(nd.dungCho, 60), cachDung: dong_(nd.cachDung, 400), luuY: dong_(nd.luuY, 300) };
   return sapXep({
     slug: r.slug,
     niemYet: num(r.niemYet),
@@ -140,6 +149,7 @@ export function chuanHoa(raw: unknown): BangGia | null {
     moc,
     ketQua,
     danhGia,
+    noiDung,
   });
 }
 
