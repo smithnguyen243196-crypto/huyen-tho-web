@@ -1,0 +1,189 @@
+"use client";
+
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { datHang, type KetQuaDatHang } from "@/app/mua/[slug]/actions";
+import { dong, tinhGia, type BangGia } from "@/lib/ban-hang/gia";
+import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
+
+/**
+ * Bảng chọn số chai (giá theo mốc + quà) và biểu mẫu đặt hàng.
+ * Thanh dưới cùng luôn hiện tổng tiền và nút Đặt hàng.
+ */
+export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: string; ten: string; quyCach: string; bang: BangGia }) {
+  const [soChai, setSoChai] = useState(bang.mocNoiBat || bang.moc[0].tu);
+  const [state, action, pending] = useActionState<KetQuaDatHang, FormData>(datHang, null);
+  const nguonRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+  const g = useMemo(() => tinhGia(bang, soChai), [bang, soChai]);
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const s = [p.get("utm_source"), p.get("utm_campaign"), p.get("utm_content")].filter(Boolean).join(" / ");
+    if (nguonRef.current) nguonRef.current.value = s || (p.has("fbclid") ? "Facebook" : "");
+  }, [state]);
+
+  useEffect(() => {
+    if (state) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [state]);
+
+  const coQua = bang.moc.some((m) => m.qua);
+  const toiForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  return (
+    <>
+      {/* Bảng chọn gói */}
+      <section id="chon-goi" className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">Mua càng nhiều, giá càng tốt</h2>
+          <p className="shrink-0 text-xs text-stone-500">Giá lẻ <span className="line-through">{dong(bang.niemYet)}</span></p>
+        </div>
+        <p className="mt-1 text-sm text-stone-600">
+          {bang.mienShip ? (bang.mienShipTu <= 1 ? "Miễn phí giao hàng tận nhà. " : `Miễn phí giao hàng từ ${bang.mienShipTu} chai. `) : ""}
+          Nhận hàng, kiểm tra rồi mới trả tiền.
+        </p>
+
+        <div className="mt-4 grid gap-2.5" role="radiogroup" aria-label="Chọn số chai">
+          {bang.moc.map((m) => {
+            const chon = g.moc.tu === m.tu;
+            const tk = tinhGia(bang, m.tu);
+            return (
+              <button
+                key={m.tu}
+                type="button"
+                role="radio"
+                aria-checked={chon}
+                onClick={() => setSoChai(m.tu)}
+                className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-2xl px-3.5 py-3 text-left ring-1 transition sm:px-4 ${
+                  chon ? "bg-brand-50 ring-2 ring-brand-600" : "bg-white ring-stone-200 hover:ring-brand-300"
+                }`}
+              >
+                <span className={`flex h-5 w-5 items-center justify-center rounded-full ring-2 ${chon ? "ring-brand-600" : "ring-stone-300"}`}>
+                  {chon && <span className="h-2.5 w-2.5 rounded-full bg-brand-600" />}
+                </span>
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-base font-extrabold text-stone-900">Từ {m.tu} chai</span>
+                    {bang.mocNoiBat === m.tu && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">Nhiều người chọn</span>
+                    )}
+                  </span>
+                  {m.qua ? (
+                    <span className="mt-0.5 block text-sm font-semibold text-brand-700">🎁 {m.qua}</span>
+                  ) : (
+                    tk.tietKiem > 0 && <span className="mt-0.5 block text-sm text-stone-500">Tiết kiệm {dong(tk.tietKiem)}</span>
+                  )}
+                  {m.giamThem > 0 && <span className="block text-sm font-semibold text-brand-700">Giảm thêm {dong(m.giamThem)}</span>}
+                </span>
+                <span className="text-right">
+                  <span className="block text-lg font-extrabold text-brand-700">{dong(m.gia)}</span>
+                  <span className="block text-xs text-stone-500">/chai</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Số chai tuỳ chọn */}
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3">
+          <span className="text-sm font-semibold text-stone-700">Số chai</span>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="Bớt 1 chai" onClick={() => setSoChai((n) => Math.max(1, n - 1))} className="h-10 w-10 rounded-xl bg-white text-xl font-bold text-stone-700 ring-1 ring-stone-200">−</button>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              value={soChai}
+              onChange={(e) => setSoChai(Math.max(1, parseInt(e.target.value, 10) || 1))}
+              className="h-10 w-16 rounded-xl bg-white text-center text-lg font-bold ring-1 ring-stone-200"
+              aria-label="Số chai"
+            />
+            <button type="button" aria-label="Thêm 1 chai" onClick={() => setSoChai((n) => n + 1)} className="h-10 w-10 rounded-xl bg-white text-xl font-bold text-stone-700 ring-1 ring-stone-200">+</button>
+          </div>
+        </div>
+
+        {g.mocKe && (
+          <div className="mt-3">
+            <div className="h-2 overflow-hidden rounded-full bg-stone-100">
+              <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${Math.min(100, (g.soChai / g.mocKe.tu) * 100)}%` }} />
+            </div>
+            <p className="mt-1.5 text-sm text-stone-700">
+              Mua thêm <b>{g.mocKe.tu - g.soChai} chai</b> để được giá <b className="text-brand-700">{dong(g.mocKe.gia)}</b>/chai
+              {g.mocKe.qua ? <> và nhận <b className="text-brand-700">{g.mocKe.qua}</b></> : null}.
+            </p>
+          </div>
+        )}
+        {!coQua && <p className="sr-only">Hiện chưa có quà tặng.</p>}
+      </section>
+
+      {/* Biểu mẫu đặt hàng */}
+      <section ref={formRef} id="dat-hang" className="scroll-mt-24 rounded-3xl bg-white p-4 ring-2 ring-brand-600 sm:p-6">
+        {state?.ok ? (
+          <div className="py-4 text-center">
+            <p className="text-4xl">✅</p>
+            <h2 className="mt-2 text-xl font-extrabold text-stone-900">Đã nhận đơn {state.maDon}</h2>
+            <p className="mt-2 text-stone-600">Huyên Thọ sẽ gọi lại để xác nhận đơn và hẹn ngày giao. Cần gấp, bà con gọi hoặc nhắn Zalo {ZALO_PHONE_DISPLAY}.</p>
+          </div>
+        ) : (
+          <form action={action} className="space-y-3">
+            <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">Đặt hàng, giao tận nhà</h2>
+            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="soChai" value={g.soChai} />
+            <input type="hidden" name="nguon" ref={nguonRef} defaultValue="" />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+
+            <div className="rounded-2xl bg-brand-50/70 p-3.5 text-sm">
+              <div className="flex justify-between"><span>{ten} ({quyCach}) × {g.soChai}</span><span>{dong(g.tienHang)}</span></div>
+              {g.giamThem > 0 && <div className="flex justify-between text-brand-700"><span>Giảm thêm</span><span>−{dong(g.giamThem)}</span></div>}
+              <div className="flex justify-between"><span>Giao hàng</span><span>{g.phiShip ? dong(g.phiShip) : "Miễn phí"}</span></div>
+              {g.moc.qua && <div className="flex justify-between font-semibold text-brand-700"><span>Quà tặng</span><span className="text-right">🎁 {g.moc.qua}</span></div>}
+              <div className="mt-1.5 flex justify-between border-t border-brand-200 pt-1.5 text-base font-extrabold"><span>Tổng thanh toán</span><span className="text-brand-700">{dong(g.tong)}</span></div>
+            </div>
+
+            <label className="block">
+              <span className="text-sm font-semibold text-stone-700">Họ tên</span>
+              <input name="ten" required autoComplete="name" className="mt-1 w-full rounded-xl px-3.5 py-3 ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Vd: Nguyễn Văn Tư" />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-stone-700">Số điện thoại</span>
+              <input name="sdt" required type="tel" inputMode="tel" autoComplete="tel" className="mt-1 w-full rounded-xl px-3.5 py-3 ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Vd: 0912 345 678" />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-stone-700">Địa chỉ nhận hàng</span>
+              <input name="diaChi" required autoComplete="street-address" className="mt-1 w-full rounded-xl px-3.5 py-3 ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Ấp, xã, huyện, tỉnh" />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold text-stone-700">Ghi chú <span className="font-normal text-stone-400">(không bắt buộc)</span></span>
+              <input name="ghiChu" className="mt-1 w-full rounded-xl px-3.5 py-3 ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Vd: cây đang ra bông, gọi sau 5 giờ chiều" />
+            </label>
+            <label className="flex items-start gap-2.5 text-sm text-stone-600">
+              <input type="checkbox" name="dongY" className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" />
+              <span>
+                Tôi đồng ý cho Huyên Thọ dùng tên, số điện thoại và địa chỉ này để gọi xác nhận và giao đơn hàng.{" "}
+                <a href="/chinh-sach" className="text-brand-700 underline" target="_blank">Chính sách bảo mật</a>
+              </span>
+            </label>
+
+            {state && !state.ok && <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">{state.loi}</p>}
+
+            <button type="submit" disabled={pending} className="w-full rounded-2xl bg-brand-600 py-4 text-lg font-extrabold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 disabled:opacity-60">
+              {pending ? "Đang gửi..." : `Đặt hàng · ${dong(g.tong)}`}
+            </button>
+            <p className="text-center text-xs text-stone-500">Chưa cần trả tiền bây giờ. Huyên Thọ gọi xác nhận trước khi giao.</p>
+          </form>
+        )}
+      </section>
+
+      {/* Thanh dưới cùng (điện thoại) */}
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-stone-200 bg-white/95 px-3 py-2 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-2">
+          <a href={TEL_URL} aria-label="Gọi Huyên Thọ" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xl">📞</a>
+          <a href={ZALO_URL} target="_blank" rel="noopener noreferrer" aria-label="Nhắn Zalo" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zalo text-sm font-bold text-white">Zalo</a>
+          <button type="button" onClick={toiForm} className="flex h-12 flex-1 items-center justify-between rounded-xl bg-brand-600 px-4 font-extrabold text-white">
+            <span>Đặt hàng</span>
+            <span className="text-sm font-bold">{g.soChai} chai · {dong(g.tong)}</span>
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}

@@ -37,6 +37,10 @@ export type OrderPage = {
   cachDung: string[];
   /** Lựa chọn số lượng khi đặt. */
   soLuong: string[];
+  /** Tổ chức chịu trách nhiệm đưa sản phẩm ra thị trường (theo nhãn), bắt buộc khi quảng cáo phân bón. Để trống thì trang ghi "theo nhãn". */
+  donViChiuTrachNhiem?: string;
+  /** Số quyết định công nhận lưu hành (phân bón) hoặc số đăng ký (thuốc), nếu có. */
+  soDangKy?: string;
 };
 
 export const ORDER_PAGES: OrderPage[] = [
@@ -46,7 +50,7 @@ export const ORDER_PAGES: OrderPage[] = [
     kiotCode: "SP1234452",
     name: "Organic 65 (Greengro HH)",
     shortName: "Organic 65",
-    tagline: "Phân bón hữu cơ dạng nước, nhập khẩu Thổ Nhĩ Kỳ",
+    tagline: "Phân bón hữu cơ bón gốc dạng nước, nhập khẩu Thổ Nhĩ Kỳ",
     quyCach: "Chai 450ml",
     badges: ["Hữu cơ 50%", "Axit fulvic 1,6%", "Đạm 3%"],
     video: {
@@ -63,7 +67,7 @@ export const ORDER_PAGES: OrderPage[] = [
     ],
     crops: ["Sầu riêng", "Cây ăn trái", "Rau màu", "Cây công nghiệp", "Hoa kiểng"],
     cachDung: [
-      "Tưới gốc hoặc phun lá, pha theo hướng dẫn trên nhãn.",
+      "Bón gốc: pha nước tưới quanh gốc, liều lượng theo hướng dẫn trên nhãn.",
       "Đất được tơi xốp, nâng pH đất chua.",
       "Pha chung được với thuốc BVTV.",
     ],
