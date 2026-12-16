@@ -39,9 +39,13 @@ export default function RootLayout({
       className={`${beVietnam.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white text-stone-900">
-        <Header />
+        <AnTrenTrangBan>
+          <Header />
+        </AnTrenTrangBan>
         <div className="flex flex-1 flex-col">{children}</div>
-        <Footer />
+        <AnTrenTrangBan>
+          <Footer />
+        </AnTrenTrangBan>
         <AnTrenTrangBan>
           <FloatingContact />
         </AnTrenTrangBan>

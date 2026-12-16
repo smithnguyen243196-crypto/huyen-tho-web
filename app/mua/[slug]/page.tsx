@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ORDER_PAGES, getOrderPage } from "@/lib/content/dat-mua";
 import { stampedImages } from "@/lib/stamped";
@@ -55,6 +55,13 @@ export default async function MuaPage({ params }: Params) {
 
   return (
     <main className="flex-1 bg-[#f7f7f4] pb-24 lg:pb-12">
+      {/* Thanh trên gọn: chỉ logo + gọi, không menu để khách tập trung vào sản phẩm */}
+      <div className="sticky top-0 z-40 border-b border-stone-200/70 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-3 py-2 sm:px-6">
+          <Image src="/logo.png" alt="Huyên Thọ" width={1200} height={317} priority className="h-8 w-auto" />
+          <a href={TEL_URL} className="rounded-full bg-brand-50 px-3 py-1.5 text-sm font-bold text-brand-700 ring-1 ring-brand-200">📞 {ZALO_PHONE_DISPLAY}</a>
+        </div>
+      </div>
       <div className="mx-auto w-full max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
         {/* Điện thoại: một cột, bảng giá + form nằm ngay sau video.
             Máy tính: bảng giá + form ở cột phải, đứng yên khi cuộn. */}
@@ -72,11 +79,11 @@ export default async function MuaPage({ params }: Params) {
               </div>
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="text-sm text-stone-500">Chỉ từ</span>
-                <span className="text-3xl font-extrabold text-brand-700">{dong(giaThapNhat)}</span>
+                <span className="text-3xl font-extrabold text-red-600">{dong(giaThapNhat)}</span>
                 <span className="text-sm text-stone-500">/chai</span>
                 <span className="ml-1 text-sm text-stone-400 line-through">{dong(bang.niemYet)}</span>
               </div>
-              <a href="#chon-goi" className="mt-3 inline-flex rounded-xl bg-brand-600 px-5 py-3 font-bold text-white lg:hidden">Xem bảng giá ↓</a>
+              <a href="#chon-goi" className="mt-3 inline-flex rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3 font-extrabold text-white shadow-md shadow-orange-500/30 lg:hidden">Chọn số lượng & đặt mua ↓</a>
             </section>
 
             <VideoKetQua video={page.video} poster={images[0] ?? ""} />
@@ -89,16 +96,16 @@ export default async function MuaPage({ params }: Params) {
                 ))}
               </div>
             )}
-
-            <HieuQua list={bang.ketQua} />
-            <DanhGiaKhach list={bang.danhGia} />
           </div>
 
-          <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="space-y-4 lg:sticky lg:top-16 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <KhungBanHang slug={page.slug} ten={page.shortName} quyCach={page.quyCach} bang={bang} />
           </div>
 
           <div className="space-y-4 lg:col-start-1">
+            <HieuQua list={bang.ketQua} />
+            <DanhGiaKhach list={bang.danhGia} />
+
             <section className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
               <h2 className="text-lg font-extrabold text-stone-900">Công dụng</h2>
               <ul className="mt-3 grid grid-cols-2 gap-2.5">
@@ -137,7 +144,6 @@ export default async function MuaPage({ params }: Params) {
                 {page.phanPhoi && <div><dt className="inline font-semibold">Nhà phân phối: </dt><dd className="inline">{page.phanPhoi}</dd></div>}
                 <div><dt className="inline font-semibold">Đại lý bán: </dt><dd className="inline">Huyên Thọ · {ZALO_PHONE_DISPLAY}</dd></div>
               </dl>
-              <Link href={`/san-pham/${page.notionId}`} className="mt-3 inline-block text-sm font-semibold text-brand-700 hover:underline">Xem thông tin chi tiết sản phẩm →</Link>
             </section>
 
             <section className="grid grid-cols-2 gap-2.5">
