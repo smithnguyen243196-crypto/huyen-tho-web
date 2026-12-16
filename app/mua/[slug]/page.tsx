@@ -74,15 +74,15 @@ export default async function MuaPage({ params }: Params) {
         <div className="grid gap-4 lg:grid-cols-[1fr_420px] lg:items-start lg:gap-x-6">
           <div className="space-y-4 lg:col-start-1">
             <section className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
-              {(page.logo || page.phanPhoi) && (
-                <div className="mb-3 flex items-center gap-2.5">
-                  {page.logo && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={page.logo} alt={page.phanPhoi || "Logo công ty"} className="h-9 w-auto max-w-[140px] rounded-md object-contain" />
-                  )}
-                  {page.phanPhoi && <span className="text-xs leading-snug text-stone-500">Phân phối bởi<br /><b className="font-semibold text-stone-700">{page.phanPhoi}</b></span>}
+              {page.logo ? (
+                <div className="mb-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Nhà phân phối</p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={page.logo} alt={page.phanPhoi || "Logo công ty"} className="mt-1 h-12 w-auto max-w-[220px] object-contain" />
                 </div>
-              )}
+              ) : page.phanPhoi ? (
+                <p className="mb-2 text-xs text-stone-500">Phân phối bởi <b className="font-semibold text-stone-700">{page.phanPhoi}</b></p>
+              ) : null}
               <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-4xl">{page.name}</h1>
               {page.tagline && <p className="mt-1.5 text-stone-600">{page.tagline}</p>}
               <dl className="mt-3 divide-y divide-stone-100 rounded-2xl bg-stone-50 px-3.5 text-sm ring-1 ring-stone-200/70">

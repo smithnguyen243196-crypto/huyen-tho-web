@@ -93,7 +93,7 @@ export const ORDER_PAGES: OrderPage[] = [
     phanPhoi: "Công ty TNHH Giải pháp Nông nghiệp AgriPlus",
     soDangKy: "315/QĐ-TTTV-PB ngày 15/05/2025",
     xuatXu: "Thổ Nhĩ Kỳ · Loại phân bón: hữu cơ · Bón rễ",
-    // Cắt từ nhãn chai; quản lý tải logo nét hơn ở /noi-bo/ban-hang.
+    // Logo anh Smith gửi 16/12; quản lý có thể đổi ở /noi-bo/ban-hang.
     logo: "/logos/agriplus.png",
     soLuong: ["1 chai", "5 chai", "10 chai", "1 thùng"],
   },
