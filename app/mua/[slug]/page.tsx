@@ -39,10 +39,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 const CAM_KET = [
-  { icon: "🚚", title: "Giao tận nhà", desc: "Giao tới ấp, xã của bà con." },
+  { icon: "🚚", title: "Giao tận nhà 3–5 ngày", desc: "Giao tới ấp, xã của bà con." },
   { icon: "📦", title: "Kiểm hàng rồi trả tiền", desc: "Mở xem đúng hàng mới thanh toán." },
   { icon: "🧑‍🌾", title: "Tư vấn kỹ thuật 1-1", desc: "Hỏi cách dùng theo từng cây qua Zalo." },
-  { icon: "🏡", title: "Huyên Thọ từ 1996", desc: "Gần 30 năm phân phối vật tư nông nghiệp." },
+  { icon: "✅", title: "Hàng chính hãng", desc: "Có số quyết định lưu hành, tem nhãn đầy đủ." },
 ];
 
 export default async function MuaPage({ params }: Params) {
@@ -68,8 +68,7 @@ export default async function MuaPage({ params }: Params) {
         <div className="grid gap-4 lg:grid-cols-[1fr_420px] lg:items-start lg:gap-x-6">
           <div className="space-y-4 lg:col-start-1">
             <section className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">Huyên Thọ · Phân phối từ 1996</p>
-              <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-4xl">{page.name}</h1>
+              <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-4xl">{page.name}</h1>
               <p className="mt-1.5 text-stone-600">{page.tagline}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700">{page.quyCach}</span>
@@ -138,7 +137,6 @@ export default async function MuaPage({ params }: Params) {
                 </>
               )}
               <dl className="mt-5 grid gap-1 border-t border-stone-100 pt-3 text-sm text-stone-600">
-                <div><dt className="inline font-semibold">Đơn vị chịu trách nhiệm: </dt><dd className="inline">{page.donViChiuTrachNhiem || "ghi trên nhãn chai"}</dd></div>
                 {page.soDangKy && <div><dt className="inline font-semibold">Số quyết định lưu hành: </dt><dd className="inline">{page.soDangKy}</dd></div>}
                 <div><dt className="inline font-semibold">Xuất xứ: </dt><dd className="inline">Thổ Nhĩ Kỳ · Loại phân bón: hữu cơ · Bón rễ</dd></div>
                 {page.phanPhoi && <div><dt className="inline font-semibold">Nhà phân phối: </dt><dd className="inline">{page.phanPhoi}</dd></div>}

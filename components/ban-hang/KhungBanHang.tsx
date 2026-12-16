@@ -1,20 +1,24 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { datHang, type KetQuaDatHang } from "@/app/mua/[slug]/actions";
-import { dong, tinhGia, type BangGia } from "@/lib/ban-hang/gia";
+import { dong, ngayGiaoDuKien, tinhGia, type BangGia } from "@/lib/ban-hang/gia";
 import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
 
 /**
  * Bảng chọn số chai (giá theo mốc + quà) và biểu mẫu đặt hàng.
  * Thanh dưới cùng luôn hiện tổng tiền và nút Đặt hàng.
  */
+const khongDoi = () => () => {};
+
 export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: string; ten: string; quyCach: string; bang: BangGia }) {
   const [soChai, setSoChai] = useState(bang.mocNoiBat || bang.moc[0].tu);
   const [state, action, pending] = useActionState<KetQuaDatHang, FormData>(datHang, null);
   const nguonRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const g = useMemo(() => tinhGia(bang, soChai), [bang, soChai]);
+  // Ngày giao tính theo đồng hồ của khách (trang được dựng sẵn nên không tính trên máy chủ).
+  const ngayGiao = useSyncExternalStore(khongDoi, () => ngayGiaoDuKien(), () => "");
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -47,6 +51,11 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
           {bang.mienShip ? (bang.mienShipTu <= 1 ? "Miễn phí giao hàng. " : `Miễn phí giao từ ${bang.mienShipTu} chai. `) : ""}
           Kiểm hàng rồi mới trả tiền.
         </p>
+        {ngayGiao && (
+          <p className="mt-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-stone-700 ring-1 ring-brand-100">
+            🚚 Đặt hôm nay, dự kiến nhận <b className="text-brand-800">{ngayGiao}</b>
+          </p>
+        )}
 
         <div className="mt-3 grid gap-2.5" role="radiogroup" aria-label="Chọn số chai">
           {bang.moc.map((m, i) => {
@@ -147,6 +156,7 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
               <div className="flex justify-between"><span>{ten} ({quyCach}) × {g.soChai}</span><span>{dong(g.tienHang)}</span></div>
               {g.giamThem > 0 && <div className="flex justify-between text-brand-700"><span>Giảm thêm</span><span>−{dong(g.giamThem)}</span></div>}
               <div className="flex justify-between"><span>Giao hàng</span><span>{g.phiShip ? dong(g.phiShip) : "Miễn phí"}</span></div>
+              <div className="flex justify-between gap-3 text-stone-600"><span>🚚 Dự kiến nhận</span><span className="text-right font-semibold text-stone-800">{ngayGiao || "3–5 ngày sau khi đặt"}</span></div>
               {g.moc.qua && <div className="flex justify-between font-semibold text-orange-700"><span>Quà tặng</span><span className="text-right">🎁 {g.moc.qua}</span></div>}
               <div className="mt-1.5 flex justify-between border-t border-amber-200 pt-1.5 text-base font-extrabold"><span>Tổng thanh toán</span><span className="text-red-600">{dong(g.tong)}</span></div>
             </div>

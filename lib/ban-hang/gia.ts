@@ -150,3 +150,20 @@ export function tongHopDanhGia(list: DanhGia[]) {
   const tb = list.length ? list.reduce((a, d) => a + d.sao, 0) / list.length : 0;
   return { tb: Math.round(tb * 10) / 10, soLuong: list.length, dem };
 }
+
+/** Số ngày giao dự kiến tính từ ngày đặt (giờ Việt Nam). */
+export const GIAO_TU_NGAY = 3;
+export const GIAO_DEN_NGAY = 5;
+
+/**
+ * Ngày giao dự kiến: từ (hôm nay + 3) đến (hôm nay + 5), theo giờ Việt Nam.
+ * Vd đặt Thứ Tư 16/12 → "Thứ Bảy 19/12 – Thứ Hai 21/12".
+ */
+export function ngayGiaoDuKien(now: Date = new Date()): string {
+  const fmt = (d: Date) =>
+    new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", weekday: "long", day: "2-digit", month: "2-digit" })
+      .format(d)
+      .replace(/^t/, "T");
+  const cong = (n: number) => new Date(now.getTime() + n * 86_400_000);
+  return `${fmt(cong(GIAO_TU_NGAY))} – ${fmt(cong(GIAO_DEN_NGAY))}`;
+}
