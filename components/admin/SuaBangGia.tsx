@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { luuGia, taiAnh, thuTelegram, type KetQua } from "@/app/noi-bo/ban-hang/actions";
-import { dong, sapXep, tinhGia, type BangGia, type DanhGia, type KetQua as AnhKetQua, type MocGia } from "@/lib/ban-hang/gia";
+import { dong, sapXep, tinhGia, type NoiDungSua, type BangGia, type DanhGia, type KetQua as AnhKetQua, type MocGia } from "@/lib/ban-hang/gia";
 import { shrink } from "@/components/admin/EditForm";
 
 const o = "w-full rounded-lg px-2.5 py-2 ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600";
@@ -12,7 +12,11 @@ export default function SuaBangGia({ init, disabled }: { init: BangGia; disabled
   const [b, setB] = useState<BangGia>(init);
   const [state, action, pending] = useActionState<KetQua, FormData>(luuGia, null);
   const setMoc = (i: number, patch: Partial<MocGia>) => setB((x) => ({ ...x, moc: x.moc.map((m, j) => (j === i ? { ...m, ...patch } : m)) }));
-  const clean = sapXep(b);
+  const tach = (t: string[]) => t.map((x) => x.trim()).filter(Boolean);
+  const clean = sapXep({
+    ...b,
+    noiDung: b.noiDung && { dungCho: tach(b.noiDung.dungCho), cachDung: tach(b.noiDung.cachDung), luuY: tach(b.noiDung.luuY) },
+  });
 
   return (
     <form action={action} className="space-y-4">
@@ -80,6 +84,10 @@ export default function SuaBangGia({ init, disabled }: { init: BangGia; disabled
         </div>
       )}
 
+      <SuaNoiDung
+        nd={b.noiDung ?? { dungCho: [], cachDung: [], luuY: [] }}
+        onChange={(noiDung) => setB({ ...b, noiDung })}
+      />
       <SuaKetQua list={b.ketQua} onChange={(ketQua) => setB({ ...b, ketQua })} />
       <SuaDanhGia list={b.danhGia} onChange={(danhGia) => setB({ ...b, danhGia })} />
 
@@ -201,5 +209,32 @@ function SuaDanhGia({ list, onChange }: { list: DanhGia[]; onChange: (l: DanhGia
       </div>
       <button type="button" onClick={() => onChange([{ ...DG_MOI }, ...list])} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">+ Thêm đánh giá</button>
     </fieldset>
+  );
+}
+
+/** Dùng cho / Cách dùng / Lưu ý: mỗi dòng là một ý. Để trống cả ô thì trang dùng nội dung theo nhãn. */
+function SuaNoiDung({ nd, onChange }: { nd: NoiDungSua; onChange: (nd: NoiDungSua) => void }) {
+  const o = "mt-1 w-full rounded-lg px-2.5 py-2 text-sm leading-relaxed ring-1 ring-stone-300 focus:outline-none focus:ring-2 focus:ring-brand-600";
+  const o1 = (k: keyof NoiDungSua, label: string, goiY: string, rows: number) => (
+    <label className="block text-sm">
+      <span className="font-semibold text-stone-700">{label}</span> <span className="text-stone-500">{goiY}</span>
+      <textarea
+        className={o}
+        rows={rows}
+        value={nd[k].join("\n")}
+        onChange={(e) => onChange({ ...nd, [k]: e.target.value.split("\n") })}
+      />
+    </label>
+  );
+  return (
+    <div className="space-y-3 rounded-xl border border-stone-200 p-4">
+      <div>
+        <h3 className="font-bold text-stone-900">Dùng cho · Cách dùng · Lưu ý</h3>
+        <p className="text-xs text-stone-500">Mỗi dòng là một ý. Nội dung phải khớp nhãn chai. Xoá trống cả ô thì trang tự dùng nội dung mặc định theo nhãn.</p>
+      </div>
+      {o1("dungCho", "Dùng cho", "(mỗi dòng 1 loại cây)", 4)}
+      {o1("cachDung", "Cách dùng", "(mỗi dòng 1 bước hoặc 1 loại cây)", 7)}
+      {o1("luuY", "Lưu ý", "(mỗi dòng 1 ý)", 4)}
+    </div>
   );
 }

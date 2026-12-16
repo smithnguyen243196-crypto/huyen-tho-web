@@ -7,6 +7,7 @@ import { getBangGia } from "@/lib/ban-hang/luu-tru";
 import { dong } from "@/lib/ban-hang/gia";
 import VideoKetQua from "@/components/dat-mua/VideoKetQua";
 import KhungBanHang from "@/components/ban-hang/KhungBanHang";
+import NgayGiao from "@/components/ban-hang/NgayGiao";
 import HieuQua from "@/components/ban-hang/HieuQua";
 import DanhGiaKhach from "@/components/ban-hang/DanhGiaKhach";
 import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
@@ -38,8 +39,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-const CAM_KET = [
-  { icon: "🚚", title: "Giao tận nhà 3–5 ngày", desc: "Giao tới ấp, xã của bà con." },
+const CAM_KET: { icon: string; title: string; desc: React.ReactNode }[] = [
+  { icon: "🚚", title: "Giao tận nhà 3–5 ngày", desc: <NgayGiao truoc="Đặt hôm nay, dự kiến nhận " /> },
   { icon: "📦", title: "Kiểm hàng rồi trả tiền", desc: "Mở xem đúng hàng mới thanh toán." },
   { icon: "🧑‍🌾", title: "Tư vấn kỹ thuật 1-1", desc: "Hỏi cách dùng theo từng cây qua Zalo." },
   { icon: "✅", title: "Hàng chính hãng", desc: "Có số quyết định lưu hành, tem nhãn đầy đủ." },
@@ -52,6 +53,11 @@ export default async function MuaPage({ params }: Params) {
   if (!page || !bang) notFound();
   const images = stampedImages(page.kiotCode);
   const giaThapNhat = bang.moc[bang.moc.length - 1].gia;
+  // Quản lý sửa ở /noi-bo/ban-hang; ô nào để trống thì dùng nội dung mặc định theo nhãn.
+  const chon = (sua: string[] | undefined, macDinh: string[] | undefined) => (sua && sua.length ? sua : macDinh ?? []);
+  const dungCho = chon(bang.noiDung?.dungCho, page.crops);
+  const cachDung = chon(bang.noiDung?.cachDung, page.cachDung);
+  const luuY = chon(bang.noiDung?.luuY, page.luuY);
 
   return (
     <main className="flex-1 bg-[#f7f7f4] pb-24 lg:pb-12">
@@ -118,21 +124,21 @@ export default async function MuaPage({ params }: Params) {
               </ul>
               <h3 className="mt-5 font-bold text-stone-900">Dùng cho</h3>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {page.crops.map((c) => (
+                {dungCho.map((c) => (
                   <span key={c} className="rounded-full bg-stone-100 px-3 py-1 text-sm text-stone-700">{c}</span>
                 ))}
               </div>
               <h3 className="mt-5 font-bold text-stone-900">Cách dùng</h3>
               <ul className="mt-2 space-y-1.5 text-sm text-stone-700">
-                {page.cachDung.map((c) => (
+                {cachDung.map((c) => (
                   <li key={c} className="flex gap-2"><span className="text-brand-600">✔</span>{c}</li>
                 ))}
               </ul>
-              {page.luuY && page.luuY.length > 0 && (
+              {luuY.length > 0 && (
                 <>
                   <h3 className="mt-5 font-bold text-stone-900">Lưu ý</h3>
                   <ul className="mt-2 space-y-1 text-sm text-stone-600">
-                    {page.luuY.map((c) => <li key={c}>• {c}</li>)}
+                    {luuY.map((c) => <li key={c}>• {c}</li>)}
                   </ul>
                 </>
               )}
@@ -158,8 +164,10 @@ export default async function MuaPage({ params }: Params) {
               <p className="font-bold text-stone-900">Cần hỏi thêm trước khi mua?</p>
               <p className="mt-1 text-sm text-stone-600">Kỹ thuật Huyên Thọ tư vấn miễn phí cách dùng cho từng loại cây.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <a href={TEL_URL} className="rounded-xl bg-brand-600 py-3 font-bold text-white">📞 Gọi {ZALO_PHONE_DISPLAY}</a>
-                <a href={ZALO_URL} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-zalo py-3 font-bold text-white">Nhắn Zalo</a>
+                <a href={TEL_URL} className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-brand-600 px-2 py-3 text-sm font-bold text-white sm:text-base">
+                  <span aria-hidden>📞</span>{ZALO_PHONE_DISPLAY}
+                </a>
+                <a href={ZALO_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center whitespace-nowrap rounded-xl bg-zalo px-2 py-3 text-sm font-bold text-white sm:text-base">Nhắn Zalo</a>
               </div>
             </section>
           </div>

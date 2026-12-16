@@ -36,9 +36,19 @@ export default async function BanHangAdminPage() {
       <div className="space-y-8">
         {ORDER_PAGES.map((p) => {
           const bang = all.find((b) => b.slug === p.slug) ?? BANG_GIA_MAC_DINH.find((b) => b.slug === p.slug);
-          const init = sapXep(
+          const goc = sapXep(
             bang ?? { slug: p.slug, niemYet: 0, phiShip: 0, mienShip: false, mienShipTu: 1, mocNoiBat: 0, moc: [{ tu: 1, gia: 0, qua: "", giamThem: 0 }], ketQua: [], danhGia: [] }
           );
+          // Ô nào chưa sửa thì điền sẵn nội dung đang hiện trên trang (theo nhãn) để quản lý sửa tiếp.
+          const nd = goc.noiDung;
+          const init = {
+            ...goc,
+            noiDung: {
+              dungCho: nd?.dungCho.length ? nd.dungCho : p.crops,
+              cachDung: nd?.cachDung.length ? nd.cachDung : p.cachDung,
+              luuY: nd?.luuY.length ? nd.luuY : p.luuY ?? [],
+            },
+          };
           return (
             <section key={p.slug} className="rounded-2xl bg-white p-5 ring-1 ring-stone-200">
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
