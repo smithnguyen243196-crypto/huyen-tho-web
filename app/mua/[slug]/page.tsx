@@ -122,10 +122,20 @@ export default async function MuaPage({ params }: Params) {
                   <li key={c} className="flex gap-2"><span className="text-brand-600">✔</span>{c}</li>
                 ))}
               </ul>
+              {page.luuY && page.luuY.length > 0 && (
+                <>
+                  <h3 className="mt-5 font-bold text-stone-900">Lưu ý</h3>
+                  <ul className="mt-2 space-y-1 text-sm text-stone-600">
+                    {page.luuY.map((c) => <li key={c}>• {c}</li>)}
+                  </ul>
+                </>
+              )}
               <dl className="mt-5 grid gap-1 border-t border-stone-100 pt-3 text-sm text-stone-600">
                 <div><dt className="inline font-semibold">Đơn vị chịu trách nhiệm: </dt><dd className="inline">{page.donViChiuTrachNhiem || "ghi trên nhãn chai"}</dd></div>
                 {page.soDangKy && <div><dt className="inline font-semibold">Số quyết định lưu hành: </dt><dd className="inline">{page.soDangKy}</dd></div>}
-                <div><dt className="inline font-semibold">Phân phối: </dt><dd className="inline">Huyên Thọ · {ZALO_PHONE_DISPLAY}</dd></div>
+                <div><dt className="inline font-semibold">Xuất xứ: </dt><dd className="inline">Thổ Nhĩ Kỳ · Loại phân bón: hữu cơ · Bón rễ</dd></div>
+                {page.phanPhoi && <div><dt className="inline font-semibold">Nhà phân phối: </dt><dd className="inline">{page.phanPhoi}</dd></div>}
+                <div><dt className="inline font-semibold">Đại lý bán: </dt><dd className="inline">Huyên Thọ · {ZALO_PHONE_DISPLAY}</dd></div>
               </dl>
               <Link href={`/san-pham/${page.notionId}`} className="mt-3 inline-block text-sm font-semibold text-brand-700 hover:underline">Xem thông tin chi tiết sản phẩm →</Link>
             </section>
