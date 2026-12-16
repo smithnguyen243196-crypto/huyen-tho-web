@@ -1,20 +1,24 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { datHang, type KetQuaDatHang } from "@/app/mua/[slug]/actions";
-import { dong, tinhGia, type BangGia } from "@/lib/ban-hang/gia";
+import { dong, ngayGiaoDuKien, tinhGia, type BangGia } from "@/lib/ban-hang/gia";
 import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
 
 /**
  * Bảng chọn số chai (giá theo mốc + quà) và biểu mẫu đặt hàng.
  * Thanh dưới cùng luôn hiện tổng tiền và nút Đặt hàng.
  */
+const khongDoi = () => () => {};
+
 export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: string; ten: string; quyCach: string; bang: BangGia }) {
   const [soChai, setSoChai] = useState(bang.mocNoiBat || bang.moc[0].tu);
   const [state, action, pending] = useActionState<KetQuaDatHang, FormData>(datHang, null);
   const nguonRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const g = useMemo(() => tinhGia(bang, soChai), [bang, soChai]);
+  // Ngày giao tính theo đồng hồ của khách (trang được dựng sẵn nên không tính trên máy chủ).
+  const ngayGiao = useSyncExternalStore(khongDoi, () => ngayGiaoDuKien(), () => "");
 
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
@@ -27,25 +31,37 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
   }, [state]);
 
   const coQua = bang.moc.some((m) => m.qua);
+  const giamToiDa = Math.max(0, ...bang.moc.map((m) => tinhGia(bang, m.tu).tietKiem));
   const toiForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <>
       {/* Bảng chọn gói */}
-      <section id="chon-goi" className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
-        <div className="flex items-end justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">Mua càng nhiều, giá càng tốt</h2>
-          <p className="shrink-0 text-xs text-stone-500">Giá lẻ <span className="line-through">{dong(bang.niemYet)}</span></p>
+      <section id="chon-goi" className="scroll-mt-16 rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">Chọn gói tiết kiệm</h2>
+          {giamToiDa > 0 && (
+            <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-orange-700 ring-1 ring-amber-300">
+              Giảm đến {dong(giamToiDa)}
+            </span>
+          )}
         </div>
         <p className="mt-1 text-sm text-stone-600">
-          {bang.mienShip ? (bang.mienShipTu <= 1 ? "Miễn phí giao hàng tận nhà. " : `Miễn phí giao hàng từ ${bang.mienShipTu} chai. `) : ""}
-          Nhận hàng, kiểm tra rồi mới trả tiền.
+          Giá lẻ <span className="line-through">{dong(bang.niemYet)}</span>/chai.{" "}
+          {bang.mienShip ? (bang.mienShipTu <= 1 ? "Miễn phí giao hàng. " : `Miễn phí giao từ ${bang.mienShipTu} chai. `) : ""}
+          Kiểm hàng rồi mới trả tiền.
         </p>
+        {ngayGiao && (
+          <p className="mt-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-stone-700 ring-1 ring-brand-100">
+            🚚 Đặt hôm nay, dự kiến nhận <b className="text-brand-800">{ngayGiao}</b>
+          </p>
+        )}
 
-        <div className="mt-4 grid gap-2.5" role="radiogroup" aria-label="Chọn số chai">
-          {bang.moc.map((m) => {
+        <div className="mt-3 grid gap-2.5" role="radiogroup" aria-label="Chọn số chai">
+          {bang.moc.map((m, i) => {
             const chon = g.moc.tu === m.tu;
             const tk = tinhGia(bang, m.tu);
+            const cuoi = i === bang.moc.length - 1 && bang.moc.length > 1;
             return (
               <button
                 key={m.tu}
@@ -53,30 +69,35 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
                 role="radio"
                 aria-checked={chon}
                 onClick={() => setSoChai(m.tu)}
-                className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-2xl px-3.5 py-3 text-left ring-1 transition sm:px-4 ${
-                  chon ? "bg-brand-50 ring-2 ring-brand-600" : "bg-white ring-stone-200 hover:ring-brand-300"
+                className={`relative flex items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-left transition active:scale-[0.99] ${
+                  chon
+                    ? "border-brand-600 bg-brand-50 shadow-md shadow-brand-600/10"
+                    : "border-stone-200 bg-white hover:border-brand-300"
                 }`}
               >
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full ring-2 ${chon ? "ring-brand-600" : "ring-stone-300"}`}>
-                  {chon && <span className="h-2.5 w-2.5 rounded-full bg-brand-600" />}
-                </span>
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-base font-extrabold text-stone-900">Từ {m.tu} chai</span>
+                    <span className="text-[15px] font-bold text-stone-900">{m.tu === 1 ? "1 chai" : `${m.tu} chai`}</span>
                     {bang.mocNoiBat === m.tu && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">Nhiều người chọn</span>
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-orange-700 ring-1 ring-amber-300">Nhà vườn chọn nhiều</span>
+                    )}
+                    {cuoi && bang.mocNoiBat !== m.tu && (
+                      <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-bold text-white">Tiết kiệm nhất</span>
                     )}
                   </span>
-                  {m.qua ? (
-                    <span className="mt-0.5 block text-sm font-semibold text-brand-700">🎁 {m.qua}</span>
-                  ) : (
-                    tk.tietKiem > 0 && <span className="mt-0.5 block text-sm text-stone-500">Tiết kiệm {dong(tk.tietKiem)}</span>
-                  )}
-                  {m.giamThem > 0 && <span className="block text-sm font-semibold text-brand-700">Giảm thêm {dong(m.giamThem)}</span>}
+                  <span className="flex items-baseline gap-1">
+                    <span className="text-xl font-extrabold text-red-600">{dong(m.gia)}</span>
+                    <span className="text-sm text-stone-500">/ chai</span>
+                  </span>
+                  <span className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-base font-extrabold text-brand-700">Tổng {dong(tk.tienHang - tk.giamThem)}</span>
+                    {tk.tietKiem > 0 && <span className="text-xs font-bold text-red-600">Tiết kiệm {dong(tk.tietKiem)}</span>}
+                  </span>
+                  {m.qua && <span className="mt-1 block text-sm font-semibold text-orange-700">🎁 Tặng {m.qua}</span>}
+                  {m.giamThem > 0 && <span className="block text-sm font-semibold text-orange-700">Giảm thêm {dong(m.giamThem)}</span>}
                 </span>
-                <span className="text-right">
-                  <span className="block text-lg font-extrabold text-brand-700">{dong(m.gia)}</span>
-                  <span className="block text-xs text-stone-500">/chai</span>
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${chon ? "border-brand-600" : "border-stone-300"}`}>
+                  {chon && <span className="h-3 w-3 rounded-full bg-brand-600" />}
                 </span>
               </button>
             );
@@ -85,9 +106,9 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
 
         {/* Số chai tuỳ chọn */}
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3">
-          <span className="text-sm font-semibold text-stone-700">Số chai</span>
+          <span className="text-sm font-semibold text-stone-700">Hoặc nhập số chai</span>
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Bớt 1 chai" onClick={() => setSoChai((n) => Math.max(1, n - 1))} className="h-10 w-10 rounded-xl bg-white text-xl font-bold text-stone-700 ring-1 ring-stone-200">−</button>
+            <button type="button" aria-label="Bớt 1 chai" onClick={() => setSoChai((n) => Math.max(1, n - 1))} className="h-10 w-10 rounded-xl bg-white text-xl font-bold text-brand-700 ring-1 ring-brand-200">−</button>
             <input
               type="number"
               inputMode="numeric"
@@ -97,17 +118,17 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
               className="h-10 w-16 rounded-xl bg-white text-center text-lg font-bold ring-1 ring-stone-200"
               aria-label="Số chai"
             />
-            <button type="button" aria-label="Thêm 1 chai" onClick={() => setSoChai((n) => n + 1)} className="h-10 w-10 rounded-xl bg-white text-xl font-bold text-stone-700 ring-1 ring-stone-200">+</button>
+            <button type="button" aria-label="Thêm 1 chai" onClick={() => setSoChai((n) => n + 1)} className="h-10 w-10 rounded-xl bg-brand-600 text-xl font-bold text-white">+</button>
           </div>
         </div>
 
         {g.mocKe && (
           <div className="mt-3">
             <div className="h-2 overflow-hidden rounded-full bg-stone-100">
-              <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${Math.min(100, (g.soChai / g.mocKe.tu) * 100)}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all" style={{ width: `${Math.min(100, (g.soChai / g.mocKe.tu) * 100)}%` }} />
             </div>
             <p className="mt-1.5 text-sm text-stone-700">
-              Mua thêm <b>{g.mocKe.tu - g.soChai} chai</b> để được giá <b className="text-brand-700">{dong(g.mocKe.gia)}</b>/chai
+              Mua thêm <b>{g.mocKe.tu - g.soChai} chai</b> để được giá <b className="text-red-600">{dong(g.mocKe.gia)}</b>/chai
               {g.mocKe.qua ? <> và nhận <b className="text-brand-700">{g.mocKe.qua}</b></> : null}.
             </p>
           </div>
@@ -116,7 +137,7 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
       </section>
 
       {/* Biểu mẫu đặt hàng */}
-      <section ref={formRef} id="dat-hang" className="scroll-mt-24 rounded-3xl bg-white p-4 ring-2 ring-brand-600 sm:p-6">
+      <section ref={formRef} id="dat-hang" className="scroll-mt-16 rounded-3xl bg-white p-4 ring-2 ring-orange-400 sm:p-6">
         {state?.ok ? (
           <div className="py-4 text-center">
             <p className="text-4xl">✅</p>
@@ -125,18 +146,19 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
           </div>
         ) : (
           <form action={action} className="space-y-3">
-            <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">Đặt hàng, giao tận nhà</h2>
+            <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">🛒 Đặt hàng, giao tận nhà</h2>
             <input type="hidden" name="slug" value={slug} />
             <input type="hidden" name="soChai" value={g.soChai} />
             <input type="hidden" name="nguon" ref={nguonRef} defaultValue="" />
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
-            <div className="rounded-2xl bg-brand-50/70 p-3.5 text-sm">
+            <div className="rounded-2xl bg-amber-50 p-3.5 text-sm ring-1 ring-amber-200">
               <div className="flex justify-between"><span>{ten} ({quyCach}) × {g.soChai}</span><span>{dong(g.tienHang)}</span></div>
               {g.giamThem > 0 && <div className="flex justify-between text-brand-700"><span>Giảm thêm</span><span>−{dong(g.giamThem)}</span></div>}
               <div className="flex justify-between"><span>Giao hàng</span><span>{g.phiShip ? dong(g.phiShip) : "Miễn phí"}</span></div>
-              {g.moc.qua && <div className="flex justify-between font-semibold text-brand-700"><span>Quà tặng</span><span className="text-right">🎁 {g.moc.qua}</span></div>}
-              <div className="mt-1.5 flex justify-between border-t border-brand-200 pt-1.5 text-base font-extrabold"><span>Tổng thanh toán</span><span className="text-brand-700">{dong(g.tong)}</span></div>
+              <div className="flex justify-between gap-3 text-stone-600"><span>🚚 Dự kiến nhận</span><span className="text-right font-semibold text-stone-800">{ngayGiao || "3–5 ngày sau khi đặt"}</span></div>
+              {g.moc.qua && <div className="flex justify-between font-semibold text-orange-700"><span>Quà tặng</span><span className="text-right">🎁 {g.moc.qua}</span></div>}
+              <div className="mt-1.5 flex justify-between border-t border-amber-200 pt-1.5 text-base font-extrabold"><span>Tổng thanh toán</span><span className="text-red-600">{dong(g.tong)}</span></div>
             </div>
 
             <label className="block">
@@ -165,8 +187,8 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
 
             {state && !state.ok && <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-700">{state.loi}</p>}
 
-            <button type="submit" disabled={pending} className="w-full rounded-2xl bg-brand-600 py-4 text-lg font-extrabold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 disabled:opacity-60">
-              {pending ? "Đang gửi..." : `Đặt hàng · ${dong(g.tong)}`}
+            <button type="submit" disabled={pending} className="w-full rounded-2xl bg-gradient-to-r from-orange-500 to-red-500 py-4 text-lg font-extrabold tracking-wide text-white shadow-lg shadow-orange-500/30 transition hover:brightness-105 active:scale-[0.99] disabled:opacity-60">
+              {pending ? "Đang gửi..." : `ĐẶT MUA NGAY · ${dong(g.tong)}`}
             </button>
             <p className="text-center text-xs text-stone-500">Chưa cần trả tiền bây giờ. Huyên Thọ gọi xác nhận trước khi giao.</p>
           </form>
@@ -178,9 +200,9 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
         <div className="mx-auto flex max-w-xl items-center gap-2">
           <a href={TEL_URL} aria-label="Gọi Huyên Thọ" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-xl">📞</a>
           <a href={ZALO_URL} target="_blank" rel="noopener noreferrer" aria-label="Nhắn Zalo" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zalo text-sm font-bold text-white">Zalo</a>
-          <button type="button" onClick={toiForm} className="flex h-12 flex-1 items-center justify-between rounded-xl bg-brand-600 px-4 font-extrabold text-white">
-            <span>Đặt hàng</span>
-            <span className="text-sm font-bold">{g.soChai} chai · {dong(g.tong)}</span>
+          <button type="button" onClick={toiForm} className="flex h-12 flex-1 items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-4 font-extrabold text-white shadow-md shadow-orange-500/30">
+            <span className="whitespace-nowrap">ĐẶT MUA</span>
+            <span className="whitespace-nowrap text-sm font-bold">{g.soChai} chai · {dong(g.tong)}</span>
           </button>
         </div>
       </div>

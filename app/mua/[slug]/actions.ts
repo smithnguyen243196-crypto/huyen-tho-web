@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { getOrderPage } from "@/lib/content/dat-mua";
 import { getBangGia } from "@/lib/ban-hang/luu-tru";
-import { dong, tinhGia } from "@/lib/ban-hang/gia";
+import { dong, ngayGiaoDuKien, tinhGia } from "@/lib/ban-hang/gia";
 import { escapeHtml, guiTelegram } from "@/lib/ban-hang/telegram";
 
 export type KetQuaDatHang = { ok: true; maDon: string } | { ok: false; loi: string } | null;
@@ -49,6 +49,7 @@ export async function datHang(_prev: KetQuaDatHang, form: FormData): Promise<Ket
     g.giamThem ? dong1("Giảm thêm", `-${dong(g.giamThem)}`) : "",
     dong1("Phí ship", g.phiShip ? dong(g.phiShip) : "Miễn phí"),
     dong1("Tổng", dong(g.tong)),
+    dong1("Giao dự kiến", ngayGiaoDuKien()),
     g.moc.qua ? dong1("Quà tặng", g.moc.qua) : "",
     "",
     dong1("Khách", ten),

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ORDER_PAGES, getOrderPage } from "@/lib/content/dat-mua";
 import { stampedImages } from "@/lib/stamped";
@@ -39,10 +39,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 const CAM_KET = [
-  { icon: "🚚", title: "Giao tận nhà", desc: "Giao tới ấp, xã của bà con." },
+  { icon: "🚚", title: "Giao tận nhà 3–5 ngày", desc: "Giao tới ấp, xã của bà con." },
   { icon: "📦", title: "Kiểm hàng rồi trả tiền", desc: "Mở xem đúng hàng mới thanh toán." },
   { icon: "🧑‍🌾", title: "Tư vấn kỹ thuật 1-1", desc: "Hỏi cách dùng theo từng cây qua Zalo." },
-  { icon: "🏡", title: "Huyên Thọ từ 1996", desc: "Gần 30 năm phân phối vật tư nông nghiệp." },
+  { icon: "✅", title: "Hàng chính hãng", desc: "Có số quyết định lưu hành, tem nhãn đầy đủ." },
 ];
 
 export default async function MuaPage({ params }: Params) {
@@ -55,14 +55,20 @@ export default async function MuaPage({ params }: Params) {
 
   return (
     <main className="flex-1 bg-[#f7f7f4] pb-24 lg:pb-12">
+      {/* Thanh trên gọn: chỉ logo + gọi, không menu để khách tập trung vào sản phẩm */}
+      <div className="sticky top-0 z-40 border-b border-stone-200/70 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-3 py-2 sm:px-6">
+          <Image src="/logo.png" alt="Huyên Thọ" width={1200} height={317} priority className="h-8 w-auto" />
+          <a href={TEL_URL} className="rounded-full bg-brand-50 px-3 py-1.5 text-sm font-bold text-brand-700 ring-1 ring-brand-200">📞 {ZALO_PHONE_DISPLAY}</a>
+        </div>
+      </div>
       <div className="mx-auto w-full max-w-5xl px-3 py-4 sm:px-6 sm:py-8">
         {/* Điện thoại: một cột, bảng giá + form nằm ngay sau video.
             Máy tính: bảng giá + form ở cột phải, đứng yên khi cuộn. */}
         <div className="grid gap-4 lg:grid-cols-[1fr_420px] lg:items-start lg:gap-x-6">
           <div className="space-y-4 lg:col-start-1">
             <section className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">Huyên Thọ · Phân phối từ 1996</p>
-              <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-4xl">{page.name}</h1>
+              <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-4xl">{page.name}</h1>
               <p className="mt-1.5 text-stone-600">{page.tagline}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700">{page.quyCach}</span>
@@ -72,11 +78,11 @@ export default async function MuaPage({ params }: Params) {
               </div>
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="text-sm text-stone-500">Chỉ từ</span>
-                <span className="text-3xl font-extrabold text-brand-700">{dong(giaThapNhat)}</span>
+                <span className="text-3xl font-extrabold text-red-600">{dong(giaThapNhat)}</span>
                 <span className="text-sm text-stone-500">/chai</span>
                 <span className="ml-1 text-sm text-stone-400 line-through">{dong(bang.niemYet)}</span>
               </div>
-              <a href="#chon-goi" className="mt-3 inline-flex rounded-xl bg-brand-600 px-5 py-3 font-bold text-white lg:hidden">Xem bảng giá ↓</a>
+              <a href="#chon-goi" className="mt-3 inline-flex rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3 font-extrabold text-white shadow-md shadow-orange-500/30 lg:hidden">Chọn số lượng & đặt mua ↓</a>
             </section>
 
             <VideoKetQua video={page.video} poster={images[0] ?? ""} />
@@ -89,16 +95,16 @@ export default async function MuaPage({ params }: Params) {
                 ))}
               </div>
             )}
-
-            <HieuQua list={bang.ketQua} />
-            <DanhGiaKhach list={bang.danhGia} />
           </div>
 
-          <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="space-y-4 lg:sticky lg:top-16 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <KhungBanHang slug={page.slug} ten={page.shortName} quyCach={page.quyCach} bang={bang} />
           </div>
 
           <div className="space-y-4 lg:col-start-1">
+            <HieuQua list={bang.ketQua} />
+            <DanhGiaKhach list={bang.danhGia} />
+
             <section className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
               <h2 className="text-lg font-extrabold text-stone-900">Công dụng</h2>
               <ul className="mt-3 grid grid-cols-2 gap-2.5">
@@ -131,13 +137,11 @@ export default async function MuaPage({ params }: Params) {
                 </>
               )}
               <dl className="mt-5 grid gap-1 border-t border-stone-100 pt-3 text-sm text-stone-600">
-                <div><dt className="inline font-semibold">Đơn vị chịu trách nhiệm: </dt><dd className="inline">{page.donViChiuTrachNhiem || "ghi trên nhãn chai"}</dd></div>
                 {page.soDangKy && <div><dt className="inline font-semibold">Số quyết định lưu hành: </dt><dd className="inline">{page.soDangKy}</dd></div>}
                 <div><dt className="inline font-semibold">Xuất xứ: </dt><dd className="inline">Thổ Nhĩ Kỳ · Loại phân bón: hữu cơ · Bón rễ</dd></div>
                 {page.phanPhoi && <div><dt className="inline font-semibold">Nhà phân phối: </dt><dd className="inline">{page.phanPhoi}</dd></div>}
                 <div><dt className="inline font-semibold">Đại lý bán: </dt><dd className="inline">Huyên Thọ · {ZALO_PHONE_DISPLAY}</dd></div>
               </dl>
-              <Link href={`/san-pham/${page.notionId}`} className="mt-3 inline-block text-sm font-semibold text-brand-700 hover:underline">Xem thông tin chi tiết sản phẩm →</Link>
             </section>
 
             <section className="grid grid-cols-2 gap-2.5">
