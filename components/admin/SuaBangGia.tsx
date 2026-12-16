@@ -265,16 +265,27 @@ function SuaTrang({ t, onChange }: { t: TrangSua; onChange: (t: TrangSua) => voi
         {o1("ten", "Tên đầy đủ")}
         {o1("tenNgan", "Tên ngắn (trên nút, tin Telegram)")}
         {o1("moTa", "Dòng mô tả dưới tên", "vd: Phân bón hữu cơ bón gốc dạng nước")}
-        {o1("quyCach", "Quy cách", "vd: Chai 450ml")}
+        {o1("quyCach", "Thể tích / quy cách", "vd: Chai 450ml")}
       </div>
       <label className="block text-sm">
-        <span className="font-semibold text-stone-700">Nhãn nổi bật</span> <span className="text-stone-500">(mỗi dòng 1 nhãn, tối đa 6, vd: Hữu cơ 50%)</span>
+        <span className="font-semibold text-stone-700">Thành phần</span> <span className="text-stone-500">(mỗi dòng 1 chất theo nhãn, tối đa 6, vd: Hữu cơ 50%)</span>
         <textarea className={o} rows={3} value={t.nhan.join("\n")} onChange={(e) => set({ nhan: e.target.value.split("\n") })} />
       </label>
       <label className="block text-sm">
         <span className="font-semibold text-stone-700">Công dụng</span> <span className="text-stone-500">(mỗi dòng: biểu tượng, tiêu đề, dấu hai chấm, mô tả. Vd: 🌱 Kích rễ mạnh: Rễ trắng ra nhiều)</span>
         <textarea className={o} rows={5} value={t.congDung.join("\n")} onChange={(e) => set({ congDung: e.target.value.split("\n") })} />
       </label>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <span className="font-semibold text-stone-700">Logo công ty</span>
+        {t.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`/anh-ban/${t.logo}`} alt="" className="h-9 w-auto rounded ring-1 ring-stone-200" />
+        ) : (
+          <span className="text-stone-500">(chưa tải, trang dùng logo mặc định nếu có)</span>
+        )}
+        <ChonAnh label={t.logo ? "Đổi logo" : "Tải logo lên"} onDone={(id) => set({ logo: id })} />
+        {t.logo && <button type="button" onClick={() => set({ logo: "" })} className="text-stone-400 hover:text-red-600">Xoá</button>}
+      </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         {o1("video", "Link video hiệu quả (YouTube/Facebook)", "https://youtube.com/shorts/...")}
         <label className="flex items-center gap-2 pb-2 text-sm text-stone-700">
