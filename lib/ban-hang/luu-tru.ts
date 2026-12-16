@@ -11,7 +11,8 @@ import { BANG_GIA_MAC_DINH, chuanHoa, type BangGia } from "./gia";
  * Chưa đặt biến thì dùng BANG_GIA_MAC_DINH (giá trong bot Telegram ngày 30/11).
  */
 export const TAG_BANG_GIA = "bang-gia";
-const PAGE_ID = process.env.NOTION_PAGE_BAN_HANG ?? "";
+// Trang Notion "Giá bán & quà tặng trang quảng cáo" (trong WebHuyenTho — Database Kỹ Thuật BVTV).
+const PAGE_ID = process.env.NOTION_PAGE_BAN_HANG || "43871898-ce7d-81af-8065-c39bb478bca5";
 
 export function coLuuNotion(): boolean {
   return Boolean(PAGE_ID && process.env.NOTION_TOKEN);
@@ -50,7 +51,7 @@ export async function getBangGia(slug: string): Promise<BangGia | null> {
 
 /** Ghi đè toàn bộ bảng giá vào Notion. */
 export async function luuBangGia(list: BangGia[]): Promise<void> {
-  if (!coLuuNotion()) throw new Error("Chưa đặt biến NOTION_PAGE_BAN_HANG trên Vercel nên chưa lưu được.");
+  if (!coLuuNotion()) throw new Error("Chưa kết nối được Notion nên chưa lưu được.");
   const json = JSON.stringify({ capNhat: new Date().toISOString(), bangGia: list }, null, 2);
   const rich_text = toRichText(json);
   const block = await timKhoiCode();

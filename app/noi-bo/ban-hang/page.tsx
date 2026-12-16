@@ -25,7 +25,7 @@ export default async function BanHangAdminPage() {
 
       <div className="mb-6 grid gap-2 text-sm sm:grid-cols-2">
         <p className={`rounded-xl px-4 py-3 ${notion ? "bg-brand-50 text-brand-800" : "bg-amber-50 text-amber-800"}`}>
-          {notion ? "✔ Lưu vào Notion: đã cài." : "⚠ Chưa đặt biến NOTION_PAGE_BAN_HANG trên Vercel: trang đang dùng bảng giá mặc định và chưa lưu được."}
+          {notion ? "✔ Lưu vào Notion: đã cài." : "⚠ Chưa kết nối được Notion (thiếu NOTION_TOKEN): trang đang dùng bảng giá mặc định và chưa lưu được."}
         </p>
         <div className={`flex items-center justify-between gap-2 rounded-xl px-4 py-3 ${tele ? "bg-brand-50 text-brand-800" : "bg-amber-50 text-amber-800"}`}>
           <span>{tele ? "✔ Báo đơn Telegram: đã cài." : "⚠ Chưa đặt TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID: đơn chưa báo về được."}</span>
