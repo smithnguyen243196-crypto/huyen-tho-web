@@ -34,6 +34,18 @@ export default function KienThucPage() {
                     </div>
                   </Link>
                 ))}
+                {g.topics?.map((t) => (
+                  <Link key={t.href} href={t.href} className="group overflow-hidden rounded-2xl bg-white p-3 ring-1 ring-stone-200/70 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-900/5 hover:ring-brand-300">
+                    <div className={`mb-3 flex aspect-[4/3] items-center justify-center rounded-xl bg-gradient-to-br ${t.bg} text-6xl transition group-hover:scale-[1.02]`}>
+                      {t.emoji}
+                    </div>
+                    <div className="px-1 font-semibold uppercase text-stone-900">{t.label}</div>
+                    <div className="px-1 text-xs text-stone-500">{t.note}</div>
+                    <div className="mt-2 border-t border-stone-100 px-1 pt-2 text-center text-xs font-semibold uppercase tracking-wider text-brand-700">
+                      Xem chi tiết
+                    </div>
+                  </Link>
+                ))}
               </div>
             </section>
           ))}
