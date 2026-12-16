@@ -32,6 +32,7 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
 
   const coQua = bang.moc.some((m) => m.qua);
   const giamToiDa = Math.max(0, ...bang.moc.map((m) => tinhGia(bang, m.tu).tietKiem));
+  const coGiamGia = bang.niemYet > Math.min(...bang.moc.map((m) => m.gia));
   const toiForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -39,15 +40,17 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
       {/* Bảng chọn gói */}
       <section id="chon-goi" className="scroll-mt-16 rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">Chọn gói tiết kiệm</h2>
-          {giamToiDa > 0 && (
+          <h2 className="text-lg font-extrabold text-stone-900 sm:text-xl">{giamToiDa > 0 ? "Chọn gói tiết kiệm" : coQua ? "Mua nhiều, nhận quà" : "Chọn số lượng"}</h2>
+          {giamToiDa > 0 ? (
             <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-orange-700 ring-1 ring-amber-300">
               Giảm đến {dong(giamToiDa)}
             </span>
-          )}
+          ) : coQua ? (
+            <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-orange-700 ring-1 ring-amber-300">🎁 Có quà tặng</span>
+          ) : null}
         </div>
         <p className="mt-1 text-sm text-stone-600">
-          Giá lẻ <span className="line-through">{dong(bang.niemYet)}</span>/chai.{" "}
+          {coGiamGia && <>Giá lẻ <span className="line-through">{dong(bang.niemYet)}</span>/chai.{" "}</>}
           {bang.mienShip ? (bang.mienShipTu <= 1 ? "Miễn phí giao hàng. " : `Miễn phí giao từ ${bang.mienShipTu} chai. `) : ""}
           Kiểm hàng rồi mới trả tiền.
         </p>
@@ -61,7 +64,8 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
           {bang.moc.map((m, i) => {
             const chon = g.moc.tu === m.tu;
             const tk = tinhGia(bang, m.tu);
-            const cuoi = i === bang.moc.length - 1 && bang.moc.length > 1;
+            // "Tiết kiệm nhất" chỉ khi mốc cuối thật sự rẻ hơn mốc đầu.
+            const cuoi = i === bang.moc.length - 1 && bang.moc.length > 1 && m.gia < bang.moc[0].gia;
             return (
               <button
                 key={m.tu}
@@ -93,7 +97,11 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
                     <span className="text-base font-extrabold text-brand-700">Tổng {dong(tk.tienHang - tk.giamThem)}</span>
                     {tk.tietKiem > 0 && <span className="text-xs font-bold text-red-600">Tiết kiệm {dong(tk.tietKiem)}</span>}
                   </span>
-                  {m.qua && <span className="mt-1 block text-sm font-semibold text-orange-700">🎁 Tặng {m.qua}</span>}
+                  {m.qua && (
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-100 to-orange-100 px-2 py-1 text-sm font-bold text-orange-800 ring-1 ring-amber-300">
+                      🎁 Tặng {m.qua}
+                    </span>
+                  )}
                   {m.giamThem > 0 && <span className="block text-sm font-semibold text-orange-700">Giảm thêm {dong(m.giamThem)}</span>}
                 </span>
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${chon ? "border-brand-600" : "border-stone-300"}`}>
@@ -122,14 +130,16 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
           </div>
         </div>
 
-        {g.mocKe && (
+        {g.mocKe && (g.mocKe.gia < g.donGia || g.mocKe.qua) && (
           <div className="mt-3">
             <div className="h-2 overflow-hidden rounded-full bg-stone-100">
               <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all" style={{ width: `${Math.min(100, (g.soChai / g.mocKe.tu) * 100)}%` }} />
             </div>
             <p className="mt-1.5 text-sm text-stone-700">
-              Mua thêm <b>{g.mocKe.tu - g.soChai} chai</b> để được giá <b className="text-red-600">{dong(g.mocKe.gia)}</b>/chai
-              {g.mocKe.qua ? <> và nhận <b className="text-brand-700">{g.mocKe.qua}</b></> : null}.
+              Mua thêm <b>{g.mocKe.tu - g.soChai} chai</b> để
+              {g.mocKe.gia < g.donGia ? <> được giá <b className="text-red-600">{dong(g.mocKe.gia)}</b>/chai</> : null}
+              {g.mocKe.gia < g.donGia && g.mocKe.qua ? " và" : null}
+              {g.mocKe.qua ? <> nhận <b className="text-brand-700">🎁 {g.mocKe.qua}</b></> : null}.
             </p>
           </div>
         )}

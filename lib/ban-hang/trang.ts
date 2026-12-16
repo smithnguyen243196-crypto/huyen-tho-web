@@ -56,6 +56,7 @@ export function ghepTrang(bang: BangGia | null, goc: OrderPage | null): OrderPag
     soDangKy: t.soDangKy || goc?.soDangKy,
     phanPhoi: t.phanPhoi || goc?.phanPhoi,
     xuatXu: t.xuatXu || goc?.xuatXu,
+    logo: t.logo ? `/anh-ban/${t.logo}` : goc?.logo,
   };
 }
 

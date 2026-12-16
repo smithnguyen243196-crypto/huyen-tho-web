@@ -74,19 +74,39 @@ export default async function MuaPage({ params }: Params) {
         <div className="grid gap-4 lg:grid-cols-[1fr_420px] lg:items-start lg:gap-x-6">
           <div className="space-y-4 lg:col-start-1">
             <section className="rounded-3xl bg-white p-4 ring-1 ring-stone-200/80 sm:p-6">
+              {page.logo ? (
+                <div className="mb-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Nhà phân phối</p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={page.logo} alt={page.phanPhoi || "Logo công ty"} className="mt-1 h-12 w-auto max-w-[220px] object-contain" />
+                </div>
+              ) : page.phanPhoi ? (
+                <p className="mb-2 text-xs text-stone-500">Phân phối bởi <b className="font-semibold text-stone-700">{page.phanPhoi}</b></p>
+              ) : null}
               <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-stone-900 sm:text-4xl">{page.name}</h1>
-              <p className="mt-1.5 text-stone-600">{page.tagline}</p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                <span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-stone-700">{page.quyCach}</span>
-                {page.badges.map((b) => (
-                  <span key={b} className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-800 ring-1 ring-inset ring-brand-200">{b}</span>
-                ))}
-              </div>
+              {page.tagline && <p className="mt-1.5 text-stone-600">{page.tagline}</p>}
+              <dl className="mt-3 divide-y divide-stone-100 rounded-2xl bg-stone-50 px-3.5 text-sm ring-1 ring-stone-200/70">
+                <div className="flex gap-3 py-2.5">
+                  <dt className="w-24 shrink-0 font-semibold text-stone-500">Thể tích</dt>
+                  <dd className="font-bold text-stone-900">{page.quyCach}</dd>
+                </div>
+                {page.badges.length > 0 && (
+                  <div className="flex gap-3 py-2.5">
+                    <dt className="w-24 shrink-0 font-semibold text-stone-500">Thành phần</dt>
+                    <dd className="flex flex-wrap gap-1.5">
+                      {page.badges.map((b) => (
+                        <span key={b} className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-800 ring-1 ring-inset ring-brand-200">{b}</span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+              </dl>
               <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-sm text-stone-500">Chỉ từ</span>
+                {bang.moc.some((m) => m.gia !== giaThapNhat) && <span className="text-sm text-stone-500">Chỉ từ</span>}
                 <span className="text-3xl font-extrabold text-red-600">{dong(giaThapNhat)}</span>
                 <span className="text-sm text-stone-500">/chai</span>
-                <span className="ml-1 text-sm text-stone-400 line-through">{dong(bang.niemYet)}</span>
+                {/* Chỉ gạch giá niêm yết khi thật sự cao hơn giá bán */}
+                {bang.niemYet > giaThapNhat && <span className="ml-1 text-sm text-stone-400 line-through">{dong(bang.niemYet)}</span>}
               </div>
               <a href="#chon-goi" className="mt-3 inline-flex rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3 font-extrabold text-white shadow-md shadow-orange-500/30 lg:hidden">Chọn số lượng & đặt mua ↓</a>
             </section>

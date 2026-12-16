@@ -43,6 +43,8 @@ export type TrangSua = {
   xuatXu: string;
   /** Bật: tạm ẩn trang (khách mở link thấy "không tìm thấy"). */
   an: boolean;
+  /** Logo công ty: id khối ảnh trong trang Notion bán hàng (tải lên ở quản trị). */
+  logo?: string;
 };
 
 export type BangGia = {
@@ -179,6 +181,7 @@ export function chuanHoa(raw: unknown): BangGia | null {
         phanPhoi: str(tr.phanPhoi, 160),
         xuatXu: str(tr.xuatXu, 160),
         an: Boolean(tr.an),
+        logo: str(tr.logo, 64),
       }
     : undefined;
   return sapXep({

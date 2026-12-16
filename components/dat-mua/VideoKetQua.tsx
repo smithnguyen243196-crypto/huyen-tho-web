@@ -10,7 +10,13 @@ export default function VideoKetQua({ video, poster }: { video: OrderVideo; post
   const [playing, setPlaying] = useState(false);
   const embed = videoEmbed(video.url);
   const doc = video.khung === "doc";
-  const cover = embed?.kind === "youtube" ? `https://i.ytimg.com/vi/${embed.id}/hqdefault.jpg` : poster;
+  // Ảnh bìa YouTube: video dọc (Shorts) dùng ảnh dọc oardefault, video ngang dùng maxresdefault (nét).
+  // hqdefault (480x360) chỉ để dự phòng vì phóng to bị mờ.
+  const ytBia = embed?.kind === "youtube"
+    ? [doc ? "oardefault" : "maxresdefault", "hq720", "hqdefault"].map((n) => `https://i.ytimg.com/vi/${embed.id}/${n}.jpg`)
+    : [];
+  const [biaIdx, setBiaIdx] = useState(0);
+  const cover = ytBia.length ? ytBia[Math.min(biaIdx, ytBia.length - 1)] : poster;
 
   return (
     <figure className="overflow-hidden rounded-3xl bg-stone-900 ring-1 ring-stone-200/70">
@@ -32,7 +38,14 @@ export default function VideoKetQua({ video, poster }: { video: OrderVideo; post
             aria-label={embed ? `Xem video: ${video.tieuDe}` : "Video đang cập nhật"}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+            <img
+              src={cover}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-90"
+              onError={() => setBiaIdx((i) => i + 1)}
+              // YouTube trả ảnh xám 120x90 khi không có cỡ đó: coi như lỗi, chuyển cỡ khác.
+              onLoad={(e) => { if (e.currentTarget.naturalWidth <= 120 && biaIdx < ytBia.length - 1) setBiaIdx((i) => i + 1); }}
+            />
             <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/30" />
             <span className="absolute left-3 top-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
               Kết quả thực tế
