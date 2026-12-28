@@ -99,7 +99,7 @@ export default function KhungBanHang({ slug, ten, quyCach, bang }: { slug: strin
                   </span>
                   {m.qua && (
                     <span className="mt-1.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-amber-100 to-orange-100 px-2 py-1 text-sm font-bold text-orange-800 ring-1 ring-amber-300">
-                      🎁 Tặng {m.qua}
+                      🎁 {/^(tặng|miễn|free)/i.test(m.qua.trim()) ? m.qua : `Tặng ${m.qua}`}
                     </span>
                   )}
                   {m.giamThem > 0 && <span className="block text-sm font-semibold text-orange-700">Giảm thêm {dong(m.giamThem)}</span>}
