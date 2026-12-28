@@ -78,10 +78,9 @@ export const ORDER_PAGES: OrderPage[] = [
     // Theo mục "Hướng dẫn sử dụng" trên nhãn: phương thức bón rễ (tưới gốc).
     cachDung: [
       "Pha 1 lít phân với 400 lít nước, tưới gốc.",
-      "Cây ăn trái: 45–65 lít phân/ha/lần, tưới gốc lúc ra hoa, nuôi trái và sau thu hoạch.",
-      "Rau màu: 40–55 lít phân/ha/lần, tưới gốc 2 lần/vụ (5–7 ngày và 20–25 ngày sau gieo trồng).",
-      "Cây công nghiệp dài ngày: 50–70 lít phân/ha/lần, tưới gốc sau thu hoạch hoặc khi trồng mới, định kỳ 40–50 ngày/lần.",
-      "Cây lương thực, cây hoa kiểng và các cây khác: xem hướng dẫn chi tiết trên nhãn.",
+      "Cây lúa: 1 chai sử dụng cho 5 công tầm lớn. Phun chung với thuốc diệt mầm, và giai đoạn đẻ nhánh cực đại.",
+      "Cây ăn trái: Phun 450ml/phuy 200 lít.",
+      "Cây hoa kiểng và các cây khác: xem hướng dẫn chi tiết trên nhãn.",
       "Có thể pha chung với thuốc BVTV.",
     ],
     luuY: [
