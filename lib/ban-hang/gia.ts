@@ -73,17 +73,16 @@ export type BangGia = {
 export const BANG_GIA_MAC_DINH: BangGia[] = [
   {
     slug: "organic-65",
-    niemYet: 215000,
+    niemYet: 180000,
     phiShip: 25000,
     mienShip: true,
     mienShipTu: 1,
     mocNoiBat: 10,
     moc: [
-      { tu: 1, gia: 185000, qua: "", giamThem: 0 },
-      { tu: 5, gia: 175000, qua: "", giamThem: 0 },
-      { tu: 10, gia: 168000, qua: "", giamThem: 0 },
-      { tu: 20, gia: 162000, qua: "", giamThem: 0 },
-      { tu: 30, gia: 158000, qua: "", giamThem: 0 },
+      { tu: 1, gia: 165000, qua: "Miễn phí ship", giamThem: 0 },
+      { tu: 5, gia: 165000, qua: "1 Áo thun Huyên Thọ", giamThem: 0 },
+      { tu: 10, gia: 165000, qua: "Tặng thêm 1 chai", giamThem: 0 },
+      { tu: 20, gia: 165000, qua: "Tặng thêm 3 chai", giamThem: 0 },
     ],
     ketQua: [],
     danhGia: [],
