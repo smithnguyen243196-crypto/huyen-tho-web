@@ -17,6 +17,7 @@ import type { Product, GrowthStage, ProcessItem, CompanyProcess } from "./types"
 import { stampedImages } from "@/lib/stamped";
 import { HIDDEN_PRODUCT_IDS } from "@/lib/hidden";
 import { classify } from "@/lib/subcategories";
+import { banLuuChiTiet, banLuuSanPham } from "@/lib/ban-luu";
 
 const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
 
@@ -183,6 +184,7 @@ function toPublicCard(p: Product): Product {
   return {
     ...p,
     price: null,
+    priority: null, // tình trạng bán hàng (vd: "Hết Hạn Cần Đẩy") chỉ xem trong khu nội bộ
     usage: p.usage.slice(0, 200),
     shortDesc: p.shortDesc.slice(0, 200),
     strengths: "",
@@ -190,37 +192,59 @@ function toPublicCard(p: Product): Product {
   };
 }
 
-/** Sản phẩm hiện trên web công khai: chỉ những sản phẩm đã có ảnh đóng logo tròn Huyên Thọ, xếp theo Mã CODE rồi tên. */
-export const getPublicProducts = cache(
-  unstable_cache(
-    async (): Promise<Product[]> => {
-      const all = await getAllProducts();
-      return all
-        .filter((p) => p.stamped && p.name && !HIDDEN_PRODUCT_IDS.has(p.id))
-        .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"))
-        .map(toPublicCard);
-    },
-    ["public-products-v6"],
-    { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS] }
-  )
+const cachedPublicProducts = unstable_cache(
+  async (): Promise<Product[]> => {
+    const all = await getAllProducts();
+    const list = all
+      .filter((p) => p.stamped && p.name && !HIDDEN_PRODUCT_IDS.has(p.id))
+      .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"))
+      .map(toPublicCard);
+    // Danh sách rỗng nghĩa là đọc Notion không được (vd: lúc build): báo lỗi để không lưu đệm trang trống.
+    if (!list.length) throw new Error("Notion không trả về sản phẩm nào");
+    return list;
+  },
+  ["public-products-v7"],
+  { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS] }
 );
 
-/** Một sản phẩm công khai, đủ trường, đọc riêng trang đó (1 lần gọi Notion) và lưu đệm. */
+/**
+ * Sản phẩm hiện trên web công khai: chỉ những sản phẩm đã có ảnh đóng logo tròn Huyên Thọ, xếp theo Mã CODE rồi tên.
+ * Notion không truy cập được (bị khóa, mất mạng...) thì dùng bản lưu trong mã nguồn.
+ */
+export const getPublicProducts = cache(async (): Promise<Product[]> => {
+  try {
+    return await cachedPublicProducts();
+  } catch (err) {
+    console.warn("[notion] Dùng bản lưu sản phẩm:", (err as Error).message);
+    return banLuuSanPham().filter((p) => !HIDDEN_PRODUCT_IDS.has(p.id));
+  }
+});
+
+/** Một sản phẩm công khai, đủ trường, đọc riêng trang đó (1 lần gọi Notion) và lưu đệm; Notion lỗi thì dùng bản lưu. */
 export const getPublicProduct = cache(async (id: string): Promise<Product | null> => {
-  return unstable_cache(
-    async () => {
-      try {
-        const page = await notion.pages.retrieve({ page_id: id });
-        if (!isFullPage(page) || page.in_trash || page.archived) return null;
-        const product = mapProduct(page);
-        return product.stamped && !HIDDEN_PRODUCT_IDS.has(product.id) ? { ...product, price: null } : null;
-      } catch {
-        return null;
-      }
-    },
-    ["public-product-v6", id],
-    { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS, productTag(id)] }
-  )();
+  try {
+    return await unstable_cache(
+      async () => {
+        try {
+          const page = await notion.pages.retrieve({ page_id: id });
+          if (!isFullPage(page) || page.in_trash || page.archived) return null;
+          const product = mapProduct(page);
+          return product.stamped && !HIDDEN_PRODUCT_IDS.has(product.id) ? { ...product, price: null } : null;
+        } catch (err) {
+          // Trang không tồn tại hoặc id sai: coi như không có sản phẩm. Lỗi khác thì không lưu đệm.
+          const code = (err as { code?: string }).code;
+          if (code === "object_not_found" || code === "validation_error") return null;
+          throw err;
+        }
+      },
+      ["public-product-v7", id],
+      { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS, productTag(id)] }
+    )();
+  } catch (err) {
+    console.warn(`[notion] Dùng bản lưu cho sản phẩm ${id}:`, (err as Error).message);
+    if (HIDDEN_PRODUCT_IDS.has(id)) return null;
+    return banLuuChiTiet(id);
+  }
 });
 
 export const getProductMap = cache(async (): Promise<Map<string, Product>> => {
