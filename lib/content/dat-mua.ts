@@ -97,7 +97,7 @@ export const ORDER_PAGES: OrderPage[] = [
     soLuong: ["1 chai", "5 chai", "10 chai", "1 thùng"],
   },
   {
-    // Nội dung lấy đúng theo nhãn chai (ảnh Google Drive "Naxanil 20SC 450ml", 29/12).
+    // Nội dung lấy đúng theo nhãn chai AgriPlus (ảnh anh Smith gửi 29/12, DSC07316–07318).
     slug: "naxanil-20sc",
     notionId: "",
     kiotCode: "NAXANIL20SC",
@@ -122,15 +122,16 @@ export const ORDER_PAGES: OrderPage[] = [
       "Thời gian cách ly: 07 ngày sau khi phun.",
     ],
     luuY: [
+      "Thuốc nhóm 5 GHS. Có thể có hại nếu nuốt phải, hít phải, khi tiếp xúc với da.",
       "Mang đầy đủ bảo hộ lao động khi tiếp xúc với thuốc.",
       "Bảo quản nơi khô mát, xa trẻ em, xa nguồn thức ăn và nước uống.",
       "Thuốc dính vào da, mắt phải rửa lại bằng nước sạch nhiều lần. Có triệu chứng ngộ độc đưa ngay đến cơ sở y tế gần nhất cùng nhãn thuốc.",
       "Đọc kỹ hướng dẫn trước khi dùng. Hạn sử dụng 02 năm.",
     ],
-    phanPhoi: "Công ty TNHH Hoá Nông Agrotech Việt Nam",
+    phanPhoi: "Công ty TNHH Giải pháp Nông nghiệp AgriPlus",
     soDangKy: "7450/CNĐKT-BVTV",
     xuatXu: "Trung Quốc · Thuốc trừ bệnh · Dạng huyền phù (SC)",
-    logo: "/logos/agrotech.png",
+    logo: "/logos/agriplus.png",
     soLuong: ["1 chai", "3 chai", "10 chai", "20 chai"],
   },
 ];
