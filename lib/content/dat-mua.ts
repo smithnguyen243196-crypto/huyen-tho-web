@@ -106,7 +106,7 @@ export const ORDER_PAGES: OrderPage[] = [
     tagline: "Thuốc trừ bệnh đặc trị đạo ôn lá, đạo ôn cổ bông trên lúa",
     quyCach: "Chai 450ml",
     badges: ["Fenoxanil 200 g/L"],
-    video: { url: "", khung: "doc", tieuDe: "Hiệu quả sau khi sử dụng Naxanil 20SC" },
+    video: { url: "https://youtube.com/shorts/3tayJSdjwEo", khung: "doc", tieuDe: "Hiệu quả sau khi sử dụng Naxanil 20SC", moTa: "Bấm để xem video thực tế." },
     benefits: [
       { icon: "🌾", title: "Đặc trị đạo ôn", desc: "Đăng ký trừ đạo ôn trên lúa: đạo ôn lá, cổ bông, nhánh gié và hạt." },
       { icon: "💧", title: "Nội hấp, thấm sâu nhanh", desc: "Thuốc thấm sâu vào cây, lưu dẫn mạnh." },
