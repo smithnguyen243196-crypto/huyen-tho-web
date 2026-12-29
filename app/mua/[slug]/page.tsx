@@ -44,7 +44,7 @@ const CAM_KET: { icon: string; title: string; desc: React.ReactNode }[] = [
   { icon: "🚚", title: "Giao tận nhà 3–5 ngày", desc: <NgayGiao truoc="Đặt hôm nay, dự kiến nhận " /> },
   { icon: "📦", title: "Kiểm hàng rồi trả tiền", desc: "Mở xem đúng hàng mới thanh toán." },
   { icon: "🧑‍🌾", title: "Tư vấn kỹ thuật 1-1", desc: "Hỏi cách dùng theo từng cây qua Zalo." },
-  { icon: "✅", title: "Hàng chính hãng", desc: "Có số quyết định lưu hành, tem nhãn đầy đủ." },
+  { icon: "✅", title: "Hàng chính hãng", desc: "Có số đăng ký/lưu hành, tem nhãn đầy đủ." },
 ];
 
 export default async function MuaPage({ params }: Params) {
@@ -175,7 +175,7 @@ export default async function MuaPage({ params }: Params) {
                 </>
               )}
               <dl className="mt-5 grid gap-1 border-t border-stone-100 pt-3 text-sm text-stone-600">
-                {page.soDangKy && <div><dt className="inline font-semibold">Số quyết định lưu hành: </dt><dd className="inline">{page.soDangKy}</dd></div>}
+                {page.soDangKy && <div><dt className="inline font-semibold">{/BVTV/i.test(page.soDangKy) ? "Số đăng ký: " : "Số quyết định lưu hành: "}</dt><dd className="inline">{page.soDangKy}</dd></div>}
                 {page.xuatXu && <div><dt className="inline font-semibold">Xuất xứ: </dt><dd className="inline">{page.xuatXu}</dd></div>}
                 {page.phanPhoi && <div><dt className="inline font-semibold">Nhà phân phối: </dt><dd className="inline">{page.phanPhoi}</dd></div>}
                 <div><dt className="inline font-semibold">Đại lý bán: </dt><dd className="inline">Huyên Thọ · {ZALO_PHONE_DISPLAY}</dd></div>

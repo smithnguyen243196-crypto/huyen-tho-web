@@ -87,6 +87,23 @@ export const BANG_GIA_MAC_DINH: BangGia[] = [
     ketQua: [],
     danhGia: [],
   },
+  {
+    // Chương trình anh Smith gửi 29/12.
+    slug: "naxanil-20sc",
+    niemYet: 250000,
+    phiShip: 15000,
+    mienShip: true,
+    mienShipTu: 3,
+    mocNoiBat: 10,
+    moc: [
+      { tu: 1, gia: 240000, qua: "", giamThem: 0 },
+      { tu: 3, gia: 240000, qua: "Miễn phí ship", giamThem: 0 },
+      { tu: 10, gia: 240000, qua: "Tặng thêm 1 chai", giamThem: 0 },
+      { tu: 20, gia: 240000, qua: "Tặng thêm 3 chai", giamThem: 0 },
+    ],
+    ketQua: [],
+    danhGia: [],
+  },
 ];
 
 export type TinhGia = {
