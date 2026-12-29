@@ -1,5 +1,7 @@
 /** Ảnh sản phẩm đã đóng logo tròn Huyên Thọ (từ thư mục ảnh đã chỉnh của anh Smith), theo Mã KiotViet. Tự sinh, đừng sửa tay. */
 export const STAMPED_IMAGES: Record<string, number> = {
+  // Thêm tay 29/12: ảnh Naxanil 20SC lấy từ Google Drive (chưa có Mã KiotViet vì Notion đang khoá).
+  "NAXANIL20SC": 3,
   "0065": 3,
   "0132": 3,
   "0283": 2,

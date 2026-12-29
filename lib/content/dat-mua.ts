@@ -96,6 +96,43 @@ export const ORDER_PAGES: OrderPage[] = [
     logo: "/logos/agriplus.png",
     soLuong: ["1 chai", "5 chai", "10 chai", "1 thùng"],
   },
+  {
+    // Nội dung lấy đúng theo nhãn chai (ảnh Google Drive "Naxanil 20SC 450ml", 29/12).
+    slug: "naxanil-20sc",
+    notionId: "",
+    kiotCode: "NAXANIL20SC",
+    name: "Naxanil 20SC",
+    shortName: "Naxanil",
+    tagline: "Thuốc trừ bệnh đặc trị đạo ôn lá, đạo ôn cổ bông trên lúa",
+    quyCach: "Chai 450ml",
+    badges: ["Fenoxanil 200 g/L"],
+    video: { url: "", khung: "doc", tieuDe: "Hiệu quả sau khi sử dụng Naxanil 20SC" },
+    benefits: [
+      { icon: "🌾", title: "Đặc trị đạo ôn", desc: "Đăng ký trừ đạo ôn trên lúa: đạo ôn lá, cổ bông, nhánh gié và hạt." },
+      { icon: "💧", title: "Nội hấp, thấm sâu nhanh", desc: "Thuốc thấm sâu vào cây, lưu dẫn mạnh." },
+      { icon: "⚡", title: "Phòng trừ nhanh", desc: "Hiệu quả nhanh và lâu dài đối với bệnh đạo ôn." },
+      { icon: "🚁", title: "Tiện phun máy bay", desc: "1 chai dùng cho 1 bình máy bay." },
+    ],
+    crops: ["Lúa"],
+    cachDung: [
+      "Pha 25–30ml thuốc cho bình 25 lít nước. Phun 1,5 bình/công, phun ướt đều tán lá cây trồng.",
+      "Liều dùng: 0,6 lít/ha. Lượng nước phun: 400–600 lít/ha.",
+      "Thời điểm phun: phun khi bệnh mới xuất hiện, khi tỷ lệ bệnh khoảng 5–7%.",
+      "1 chai dùng cho 1 bình máy bay. Lắc đều thuốc trước khi sử dụng.",
+      "Thời gian cách ly: 07 ngày sau khi phun.",
+    ],
+    luuY: [
+      "Mang đầy đủ bảo hộ lao động khi tiếp xúc với thuốc.",
+      "Bảo quản nơi khô mát, xa trẻ em, xa nguồn thức ăn và nước uống.",
+      "Thuốc dính vào da, mắt phải rửa lại bằng nước sạch nhiều lần. Có triệu chứng ngộ độc đưa ngay đến cơ sở y tế gần nhất cùng nhãn thuốc.",
+      "Đọc kỹ hướng dẫn trước khi dùng. Hạn sử dụng 02 năm.",
+    ],
+    phanPhoi: "Công ty TNHH Hoá Nông Agrotech Việt Nam",
+    soDangKy: "7450/CNĐKT-BVTV",
+    xuatXu: "Trung Quốc · Thuốc trừ bệnh · Dạng huyền phù (SC)",
+    logo: "/logos/agrotech.png",
+    soLuong: ["1 chai", "3 chai", "10 chai", "20 chai"],
+  },
 ];
 
 export function getOrderPage(slug: string): OrderPage | null {
