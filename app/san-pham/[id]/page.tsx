@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPageBlocks, getPublicProduct } from "@/lib/notion/queries";
+import { getBaiViet, getPublicProduct } from "@/lib/notion/queries";
 import { productTypeColor } from "@/lib/format";
 import { ZaloLink } from "@/components/ZaloButton";
 import NotionContent from "@/components/NotionContent";
@@ -105,7 +105,7 @@ export default async function SanPhamDetailPage({ params }: Params) {
   if (!product) notFound();
 
   // Bỏ các dòng nháp còn ghi chú "[CẦN BỔ SUNG ...]" để khách không thấy.
-  const blocks = (await getPageBlocks(id).catch(() => [])).filter((b) => {
+  const blocks = (await getBaiViet(id)).filter((b) => {
     const data = (b as unknown as Record<string, { rich_text?: { plain_text: string }[] }>)[b.type];
     const text = data?.rich_text?.map((t) => t.plain_text).join("") ?? "";
     return !/CẦN BỔ SUNG/i.test(text);
