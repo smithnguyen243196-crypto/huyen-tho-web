@@ -18,6 +18,8 @@ import { stampedImages } from "@/lib/stamped";
 import { HIDDEN_PRODUCT_IDS } from "@/lib/hidden";
 import { classify } from "@/lib/subcategories";
 import { banLuuChiTiet, banLuuSanPham } from "@/lib/ban-luu";
+import { DUNG_SHEET, taiBangSanPham, type SheetProduct } from "@/lib/sheet/san-pham";
+import { baiVietThanhBlocks } from "@/lib/sheet/bai-viet";
 
 const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
 
@@ -180,9 +182,11 @@ export const getAllProducts = cache(async (): Promise<Product[]> => {
 });
 
 /** Thu gọn sản phẩm cho thẻ/danh sách công khai: bỏ giá và các đoạn chữ dài. */
-function toPublicCard(p: Product): Product {
+function toPublicCard(p: Product | SheetProduct): Product {
+  const card: Partial<SheetProduct> & Product = { ...p };
+  delete card.baiViet;
   return {
-    ...p,
+    ...card,
     price: null,
     priority: null, // tình trạng bán hàng (vd: "Hết Hạn Cần Đẩy") chỉ xem trong khu nội bộ
     usage: p.usage.slice(0, 200),
@@ -192,36 +196,55 @@ function toPublicCard(p: Product): Product {
   };
 }
 
+const xepSanPham = (a: Product, b: Product) =>
+  (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi");
+
 const cachedPublicProducts = unstable_cache(
   async (): Promise<Product[]> => {
-    const all = await getAllProducts();
+    const all: Product[] = DUNG_SHEET ? await taiBangSanPham() : await getAllProducts();
     const list = all
       .filter((p) => p.stamped && p.name && !HIDDEN_PRODUCT_IDS.has(p.id))
-      .sort((a, b) => (a.code ?? "zzz").localeCompare(b.code ?? "zzz") || a.name.localeCompare(b.name, "vi"))
+      .sort(xepSanPham)
       .map(toPublicCard);
     // Danh sách rỗng nghĩa là đọc Notion không được (vd: lúc build): báo lỗi để không lưu đệm trang trống.
-    if (!list.length) throw new Error("Notion không trả về sản phẩm nào");
+    if (!list.length) throw new Error("Không đọc được sản phẩm nào");
     return list;
   },
-  ["public-products-v7"],
+  ["public-products-v8", DUNG_SHEET ? "sheet" : "notion"],
   { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS] }
 );
 
 /**
  * Sản phẩm hiện trên web công khai: chỉ những sản phẩm đã có ảnh đóng logo tròn Huyên Thọ, xếp theo Mã CODE rồi tên.
- * Notion không truy cập được (bị khóa, mất mạng...) thì dùng bản lưu trong mã nguồn.
+ * Lấy từ bảng Google Sheets (lib/sheet/san-pham.ts); không đọc được thì dùng bản lưu trong mã nguồn.
  */
 export const getPublicProducts = cache(async (): Promise<Product[]> => {
   try {
     return await cachedPublicProducts();
   } catch (err) {
-    console.warn("[notion] Dùng bản lưu sản phẩm:", (err as Error).message);
-    return banLuuSanPham().filter((p) => !HIDDEN_PRODUCT_IDS.has(p.id));
+    console.warn("[san-pham] Dùng bản lưu sản phẩm:", (err as Error).message);
+    return banLuuSanPham().filter((p) => !HIDDEN_PRODUCT_IDS.has(p.id)).map(toPublicCard);
   }
 });
 
-/** Một sản phẩm công khai, đủ trường, đọc riêng trang đó (1 lần gọi Notion) và lưu đệm; Notion lỗi thì dùng bản lưu. */
+/** Một dòng trong bảng Google Sheets (đủ chữ, kèm bài viết); bảng lỗi thì dùng bản lưu. */
+const getSheetProduct = cache(async (id: string): Promise<SheetProduct | null> => {
+  if (HIDDEN_PRODUCT_IDS.has(id)) return null;
+  try {
+    return await unstable_cache(
+      async () => (await taiBangSanPham()).find((p) => p.id === id) ?? null,
+      ["sheet-product-v1", id],
+      { revalidate: CACHE_SECONDS, tags: [TAG_PRODUCTS, productTag(id)] }
+    )();
+  } catch (err) {
+    console.warn(`[san-pham] Dùng bản lưu cho sản phẩm ${id}:`, (err as Error).message);
+    return banLuuChiTiet(id);
+  }
+});
+
+/** Một sản phẩm công khai, đủ trường, lưu đệm; nguồn chính lỗi thì dùng bản lưu. */
 export const getPublicProduct = cache(async (id: string): Promise<Product | null> => {
+  if (DUNG_SHEET) return getSheetProduct(id);
   try {
     return await unstable_cache(
       async () => {
@@ -248,7 +271,11 @@ export const getPublicProduct = cache(async (id: string): Promise<Product | null
 });
 
 export const getProductMap = cache(async (): Promise<Map<string, Product>> => {
-  const products = await getAllProducts();
+  // Khu nội bộ cần giá trong Notion; Notion bị khóa thì vẫn mở được trang (không có giá).
+  const products = await getAllProducts().catch((err) => {
+    console.warn("[notion] Không đọc được sản phẩm nội bộ:", (err as Error).message);
+    return getPublicProducts();
+  });
   return new Map(products.map((product) => [product.id, product]));
 });
 
@@ -295,6 +322,17 @@ async function fetchPageBlocks(pageId: string): Promise<BlockObjectResponse[]> {
       return Object.assign(b, { children: kids.filter((k): k is BlockObjectResponse => "type" in k) });
     })
   );
+}
+
+/** Bài viết của sản phẩm: cột "Bài viết chi tiết" trong bảng (hoặc bản lưu); để trống thì lấy thân trang Notion nếu có. */
+export async function getBaiViet(id: string): Promise<BlockObjectResponse[]> {
+  const baiViet = DUNG_SHEET ? (await getSheetProduct(id))?.baiViet : "";
+  if (baiViet) return baiVietThanhBlocks(baiViet);
+  try {
+    return await getPageBlocks(id);
+  } catch {
+    return baiVietThanhBlocks(banLuuChiTiet(id)?.baiViet ?? "");
+  }
 }
 
 /** Nội dung trang Notion của sản phẩm, lưu đệm (ảnh Notion hết hạn sau 1 giờ nên giữ dưới mức đó). */

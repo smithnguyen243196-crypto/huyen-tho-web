@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import type { PageObjectResponse, UpdatePageParameters } from "@notionhq/client";
 import { notion } from "@/lib/notion/client";
 import { TAG_PRODUCTS, productTag } from "@/lib/notion/queries";
+import { quenBangDaTai } from "@/lib/sheet/san-pham";
 import {
   CATEGORY_FIELD,
   IMAGE_FIELD,
@@ -102,6 +103,14 @@ export async function changeImage(formData: FormData) {
   if (op === "first") files.unshift(picked);
   await notion.pages.update({ page_id: id, properties: { [IMAGE_FIELD]: { files } } });
   refresh(id);
+}
+
+/** Sau khi sửa bảng Google Sheets: bấm để web lấy lại toàn bộ sản phẩm ngay. */
+export async function refreshAllProducts() {
+  await requireStaff();
+  quenBangDaTai();
+  updateTag(TAG_PRODUCTS);
+  revalidatePath("/", "layout");
 }
 
 /** Sau khi sửa bài viết trực tiếp trong Notion: bấm để web lấy lại nội dung mới ngay. */

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import type { PageObjectResponse } from "@notionhq/client";
 import { notion, DATA_SOURCE_IDS } from "@/lib/notion/client";
@@ -7,12 +7,14 @@ import { getRichText, getSelect, getMultiSelect, getTitle } from "@/lib/notion/m
 import { CATEGORY_FIELD, SELECT_FIELDS, TEXT_FIELDS, imagesOf } from "@/lib/admin";
 import { ImageUploader, ProductForm } from "@/components/admin/EditForm";
 import { changeImage, refreshProduct } from "../actions";
+import { DUNG_SHEET } from "@/lib/sheet/san-pham";
 
 export const metadata: Metadata = { title: "Sửa sản phẩm", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (DUNG_SHEET) redirect("/noi-bo/quan-tri"); // sửa ở đây ghi vào Notion, web không còn lấy từ đó
   const [page, ds] = await Promise.all([
     notion.pages.retrieve({ page_id: id }).catch(() => null),
     notion.dataSources.retrieve({ data_source_id: DATA_SOURCE_IDS.sanPham }),
