@@ -1,0 +1,57 @@
+@property --phan-tram {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.man {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #fff;
+  background:
+    radial-gradient(60% 45% at 50% 38%, rgba(125, 194, 66, 0.16), transparent 70%),
+    linear-gradient(160deg, #012466 0%, #00163f 100%);
+  animation: an 0.45s ease 3s forwards;
+}
+.trong { width: 100%; max-width: 320px; text-align: center; }
+
+.the { position: relative; padding: 30px 24px; border-radius: 18px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); }
+.logo { position: relative; }
+.logo img { display: block; width: 100%; }
+.mo { filter: grayscale(1); opacity: 0.18; }
+.mau { position: absolute; inset: 0; animation: to-mau 2.3s ease-in-out both; }
+
+.dau {
+  position: absolute; top: -14px; right: -14px; display: grid; place-items: center;
+  width: 42px; height: 42px; border: 4px solid #fff; border-radius: 50%; background: #2b9334;
+  animation: bat 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 2.3s both;
+}
+.dau svg { width: 20px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.thanh { height: 8px; margin-top: 22px; overflow: hidden; border-radius: 99px; background: rgba(255, 255, 255, 0.14); }
+.thanh span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7dc242, #2b9334); transform-origin: left; animation: day 2.3s ease-in-out both; }
+
+.so { margin-top: 18px; font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; animation: dem 2.3s ease-in-out both; counter-reset: so var(--phan-tram); }
+.so::after { content: counter(so) "%"; }
+
+.buoc { display: grid; gap: 12px; margin-top: 26px; text-align: left; font-size: 15px; }
+.buoc li { display: flex; align-items: center; gap: 12px; animation: sang 0.3s ease both; }
+.buoc li::before { content: "✓"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #7dc242; color: #00163f; font-size: 13px; font-weight: 800; }
+.buoc li:nth-child(1) { animation-delay: 0.7s; }
+.buoc li:nth-child(2) { animation-delay: 1.5s; }
+.buoc li:nth-child(3) { animation-delay: 2.3s; font-weight: 700; }
+
+@keyframes an { to { opacity: 0; visibility: hidden; } }
+@keyframes to-mau { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes day { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes dem { from { --phan-tram: 0; } to { --phan-tram: 100; } }
+@keyframes bat { from { transform: scale(0); } to { transform: none; } }
+@keyframes sang { from { opacity: 0.3; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .man { display: none; }
+}

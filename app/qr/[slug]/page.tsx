@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { QR_BASE, QR_PAGES, getQrPage } from "@/lib/content/qr";
+import ManChinhHang from "./ManChinhHang";
 import { TEL_URL, ZALO_PHONE_DISPLAY, ZALO_URL } from "@/lib/contact";
 
 /** Trang quét mã QR trên nhãn chai: thông tin sản phẩm, không giá. Nội dung: lib/content/qr.ts. */
@@ -33,9 +34,21 @@ export default async function QrPage({ params }: Params) {
 
   return (
     <main className="flex-1 bg-white pb-24 text-stone-800">
+      <ManChinhHang logo={page.logo} />
       <div className="mx-auto w-full max-w-xl">
         <header className="px-5 pt-5">
           <img src={page.logo} alt="AgriPlus" className="h-11 w-auto" />
+          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#0b3a8c] via-[#012466] to-[#00163f] px-4 py-3.5 text-white">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="w-6 fill-none stroke-[#2b9334] stroke-[3]" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <p className="leading-snug">
+              <b className="block text-lg">Sản phẩm chính hãng</b>
+              <span className="text-sm opacity-90">Công ty TNHH Giải pháp Nông nghiệp AgriPlus</span>
+            </p>
+          </div>
           <p className="mt-5 font-semibold text-[#c8300f]">{page.loai}</p>
           <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-tight text-[#0f2468]">
             {page.ten}
